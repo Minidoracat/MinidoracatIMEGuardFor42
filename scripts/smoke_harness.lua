@@ -17,7 +17,9 @@ local MEDIA = "MOD/MinidoracatIMEGuardFor42/Contents/mods/MinidoracatIMEGuardFor
 -- ===== 假的 PZ 全域 =====
 local now = 1789590000            -- getTimestamp 是 epoch 秒
 local typing = false
-local files = {}                  -- Zomboid/Lua/<name> -> content
+local files, old = {}, {}
+local cache = "D:/遊戲 測試/client1"
+function getMyDocumentFolder() return cache end
 local writerAvailable = true
 local prints, halo = {}, {}
 
@@ -77,9 +79,14 @@ end
 function getFileReader(name, _)
     local content = files[name]
     if content == nil then return nil end
-    local done = false
+    local pos = 1
     return {
-        readLine = function() if done or content == "" then return nil end done = true return content end,
+        readLine = function()
+            if pos > #content then return nil end
+            local line, after = content:match("([^\r\n]*)\r?\n?()", pos)
+            pos = after
+            return line
+        end,
         close = function() end,
     }
 end
@@ -94,6 +101,7 @@ local function fire(name) for _, fn in ipairs(handlers[name] or {}) do fn() end 
 
 -- ===== 載入受測程式碼 =====
 local chunk = assert(loadfile(MEDIA .. "/client/IMEGuard/MinidoracatIMEGuard.lua"))
+-- compat-4222: 穩定後首輪也裝上下方的私有儲存；保留舊心跳回落反例。
 chunk()
 
 -- ===== 測試工具 =====
@@ -140,19 +148,31 @@ writerAvailable = true
 
 -- ===== 情境三：進遊戲時的工具在線判定 =====
 io.write("情境三：heartbeat\n")
-local function gameStart() halo = {}; fire("OnGameStart"); return #halo end
+local function gameStart(update)
+    halo = {}
+    fire("OnGameStart")
+    for second = 1, 7 do
+        now = now + 1
+        if update then update(second) end
+        fire("OnTickEvenPaused")
+    end
+    return #halo
+end
 files[HB] = nil
 check(gameStart() == 1 and halo[1] == "UI_MinidoracatIMEGuard_ToolMissing", "沒有 heartbeat -> 提醒一次")
 files[HB] = tostring(now - 3)
-check(gameStart() == 0, "3 秒前的 heartbeat -> 不提醒")
-files[HB] = tostring(now - 11)
-check(gameStart() == 1, "11 秒前的 heartbeat -> 過期，提醒")
-files[HB] = ""
-check(gameStart() == 1, "空的 heartbeat 檔（工具正在改寫）-> 視為不在線，不炸")
-files[HB] = "garbage"
-check(gameStart() == 1, "非數字內容 -> 視為不在線，不炸")
+check(gameStart() == 1, "同一目錄 3 秒前的殘留 heartbeat 不算在線")
+local function pulse(second)
+    if second % 2 == 0 then files[HB] = tostring(now) end
+end
+check(gameStart(pulse) == 0 and prints[#prints]:find("tool alive", 1, true), "進場後真的更新才算在線")
+check(gameStart(function() files[HB] = tostring(now - 11) end) == 1, "過期心跳即使變動也無效")
+for _, bad in ipairs({ "", "garbage", "1e9", "123\n456" }) do
+    files[HB] = bad
+    check(gameStart() == 1, "空檔或損毀心跳 -> 提醒一次")
+end
 files[HB] = tostring(now + 5)
-check(gameStart() == 0, "時鐘稍微超前的 heartbeat 也算在線")
+check(gameStart(function() files[HB] = tostring(now + 5) end) == 0, "時鐘稍微超前且持續更新也算在線")
 
 -- ===== 情境四：正常退出訊號（只有真的要關程序才寫） =====
 io.write("情境四：退出訊號\n")
@@ -274,6 +294,112 @@ check(#prints == logged + 1 and prints[#prints]:find("composition display disabl
 check(scans == 1 and n(CARET) == wrote, "之後不再掃 UI 樹、不再寫 caret.txt")
 typing = false; tick()
 check(files[STATE] == "0", "停用組字顯示後，結束打字仍寫 0")
+
+io.write("情境六：RC4 私有儲存、舊根回落、重開與短暫寫入失敗\n")
+old, files = files, {}
+old[STATE], old[CARET], old[EXIT] = "1", "90 9 9", "1"
+local private = cache .. "/mod_storage/minidoracatimeguardfor42/"
+local reads = 0
+function fileExists(path)
+    assert(path == private .. HB)
+    return files[HB] ~= nil
+end
+local rawReader = getFileReader
+local storage = {
+    writer = function(_, name) return rawWriter(name) end,
+    reader = function(_, name)
+        reads = reads + 1
+        if files[name] ~= nil then return rawReader(name) end
+        local current = files
+        files = old
+        local reader = rawReader(name)
+        files = current
+        return reader
+    end,
+}
+function getModStorage() return storage end
+function getFileWriter() error("legacy writer used") end
+function getFileReader() error("legacy reader used") end
+local function boot()
+    handlers, MainScreen, ui, typing = {}, { quitToDesktop = function() end }, {}, false
+    chunk()
+    fire("OnGameBoot")
+    fire("OnFETick")
+end
+boot()
+check(files[EXIT] == "0" and files[STATE] == "0", "第一次啟動只發佈本局旗標")
+old[HB] = tostring(now)
+check(gameStart(function() old[HB] = tostring(now) end) == 1 and reads == 0, "只有舊工具持續寫心跳：不讀回落檔")
+check(prints[#prints]:find(private .. HB, 1, true), "離線訊息指向自訂快取的實體私檔")
+for _, bad in ipairs({ "", "invalid", tostring(now) }) do
+    files[HB] = bad
+    check(gameStart(function() old[HB] = tostring(now) end) == 1, "新心跳損毀或停滯、舊根仍活躍：只提醒一次")
+end
+files[HB] = tostring(now - 3)
+check(gameStart(function(s) if s == 1 then files[HB] = tostring(now) end end) == 1, "殘留加一次就緒訊號，沒有續寫仍提醒")
+files[HB] = tostring(now - 3)
+check(gameStart(pulse) == 0, "有殘留但工具持續回應，不提醒")
+files[HB] = nil
+check(gameStart(pulse) == 0 and prints[#prints]:find("tool alive", 1, true), "工具晚啟動，私有心跳恢復")
+local beforeReads = reads
+tick(120)
+check(reads == beforeReads, "判定結束後不再探測心跳")
+local realRead = storage.reader
+check(gameStart(function() files[HB] = tostring(now) .. "\n456" end) == 1, "首行持續更新但還有第二行，不能算在線")
+storage.reader = function(_, name)
+    local reader = realRead(storage, name)
+    files[name] = nil
+    return reader
+end
+check(gameStart(function() files[HB] = tostring(now) end) == 1, "開檔到讀完之間私檔消失，不採信結果")
+storage.reader = function()
+    local first = true
+    return { readLine = function() if first then first = false; return tostring(now) end end, close = function() end }
+end
+check(gameStart() == 1, "首行正確但讀檔中斷回零值：不是正常檔尾")
+storage.reader = realRead
+for round = 1, 2 do
+    boot()
+    check(files[EXIT] == "0" and files[STATE] == "0" and gameStart() == 1, "重開 " .. round .. "：退出重設、剛停的工具不算在線")
+    typing = true; tick()
+    check(files[STATE] == "1" and files[CARET] == "1 800 600", "新根接收打字與游標")
+    typing = false; tick()
+    MainScreen:quitToDesktop()
+    check(files[STATE] == "0" and files[EXIT] == "1", "新根接收停打與退出")
+end
+writerAvailable = false
+boot()
+typing = true; tick()
+writerAvailable = true
+tick(15)
+check(files[EXIT] == "0" and files[STATE] == "1" and files[CARET] == "1 800 600", "寫入恢復補最新值，不送已失效的舊值")
+check(old[STATE] == "1" and old[CARET] == "90 9 9" and old[EXIT] == "1", "不搬移、不雙寫、不刪除舊檔")
+local blocked
+storage.writer = function(_, name)
+    if name == blocked then return nil end
+    order[#order + 1] = name
+    return rawWriter(name)
+end
+boot()
+blocked, ui, typing = STATE, { big }, true
+big.o.focused = true
+tick()
+check(files[STATE] == "0" and files[CARET] == "1 522 502", "只鎖住狀態檔，位置先到")
+blocked, order = nil, {}
+tick(15)
+check(order[1] == STATE and order[2] == CARET and files[STATE] == "1", "狀態補送後立即重送未變的位置")
+blocked, order, ui = CARET, {}, { pw }
+big.o.focused, pw.o.focused = false, true
+tick()
+check(order[1] == STATE and files[STATE] == "1" and files[CARET] == "1 522 502", "密碼欄清除失敗仍推進狀態檔，讓舊座標失效")
+blocked = nil
+tick(15)
+check(files[CARET] == "2", "密碼欄補送不帶位置")
+fire("OnGameStart")
+fire("OnGameBoot")
+halo = {}
+now = now + 8; fire("OnFETick")
+check(#halo == 0, "回主選單後不顯示上一局的提醒")
 
 io.write("\n")
 if failures > 0 then

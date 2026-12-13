@@ -9,7 +9,7 @@
 [h2]📦 需要安装[/h2]
 [list]
 [*] [b]本 MOD[/b]：单人、多人都能用；多人需要服务器启用本 MOD。
-[*] [b]配套工具 pz-ime-guard[/b]：从 GitHub Releases 下载，仅支持 Windows。
+[*] [b]配套工具 pz-ime-guard[/b]：从 GitHub Releases 下载，仅支持 Windows。42.23 请同时更新工具，创意工坊只会更新 MOD。
 [*] [b]支持版本：[/b]Build 42.20.4+
 [*] [b]中途加入／移除：[/b]都可以
 [*] [b]界面语言：[/b]繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻译有问题请反馈）

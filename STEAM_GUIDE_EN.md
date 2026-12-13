@@ -11,7 +11,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [*] [b]Enable the mod[/b]: subscribe to and enable this mod (in multiplayer the server must list it).
 [*] [b]Get the tool[/b]: download [b]pz-ime-guard-<version>.exe[/b] from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it (no installer, any folder).
 [*] [b]SmartScreen[/b]: first launch shows "Windows protected your PC" (normal for an unsigned exe). Click "More info → Run anyway", or first tick "Unblock" in the exe's Properties.
-[*] [b]Play[/b]: when the keycap icon is in the tray, play. If the tool is not running when you enter a world, you get one reminder.
+[*] [b]Play[/b]: start the game when the keycap appears in the tray. For 42.23, update both the mod and the tool. Workshop updates do not update the tool.
 [/olist]
 [b]Intro video[/b]: [url=https://youtu.be/bgYNjQxmhco]https://youtu.be/bgYNjQxmhco[/url] (the IME eats WASD → turn on the guard and run → type in search and chat → your desktop IME comes back when you leave)
 === 🧰 Why you need it
@@ -43,7 +43,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [h3]See what you are composing (experimental)[/h3]
 [list]
 [*] [b]What it fixes[/b]: PZ never shows the text an IME is still composing, so you type blind until you commit. The tool now brings up the IME's own small composition window at the text caret; it updates with every key, the candidate list follows it, and it goes away when you commit, delete everything or cancel.
-[*] [b]Needs[/b]: the new mod and the new tool together. With only one of them updated nothing is drawn; everything else works as before.
+[*] [b]Needs[/b]: up-to-date versions of both the mod and the tool.
 [*] [b]On for[/b]: Traditional Chinese, Simplified Chinese and Japanese IMEs. Tested with Microsoft Bopomofo, Microsoft Pinyin and Microsoft Japanese IME; other IMEs for these languages (Cangjie, Quick, Sogou Pinyin, Google Japanese Input…) are enabled too but not verified.
 [*] [b]Off for[/b]: Korean IMEs showed no effect in testing and stay off.
 [*] [b]Turn it off[/b]: right-click the tray icon and untick "Show what I'm composing while typing (experimental)".
@@ -94,13 +94,14 @@ The tool looks at the language of the Windows keyboard layout, not the IME brand
 [h3]Right-click menu[/h3]
 [list]
 [*] [b]Items[/b]: version, Workshop page, GitHub, the four settings (see "Settings"), Pause, Quit.
-[*] [b]One copy only[/b]: a second one says so and exits.
+[*] [b]One copy by default[/b]: a second one says so and exits.
 [/list]
 === 🧰 Safety and privacy
 [list]
 [*] [b]One standalone Rust exe[/b]: no runtime needed.
 [*] [b]Hands off the game and your keys[/b]: no injection into the game, no reading keystrokes, no sending keystrokes, no keyboard hooks, no registry writes; through public Windows APIs it switches layouts and, while you type, asks the IME to draw the text being composed.
 [*] [b]The mod is pure Lua[/b]: it only writes typing and normal-exit signals and where the text caret is inside the game window to your Zomboid folder, never what you type.
+[*] [b]Window matching[/b]: the tool uses Windows WMI locally to check the game's cache folder. It never logs or sends launch arguments.
 [*] [b]Network[/b]: the tool only goes online to check GitHub for updates (optional) and sends no user data.
 [*] [b]Open source[/b]: on [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]GitHub[/url] for anyone to audit or build.
 [*] [b]Builds and scans[/b]: every exe is built by GitHub Actions in a clean environment and auto-submitted to VirusTotal; SHA-256 and scan link are on the Release page.
@@ -124,7 +125,7 @@ The tool looks at the language of the Windows keyboard layout, not the IME brand
 === ⚠️ Known limitations
 [list]
 [*] [b]Windows only[/b]: macOS/Linux do not have this problem.
-[*] [b]Two copies of PZ[/b]: with two copies of PZ open on one PC, only the first window is guarded.
+[*] [b]Two copies of PZ[/b]: use a separate local cache folder and matching tool for each game ([url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42#開發]command examples[/url]). If two games share a cache, guarding stops. Close both and restart just one.
 [*] [b]Restoring the desktop IME is best-effort[/b]: closing with X or a crash cannot notify the tool (see the Alt+Tab and quitting questions).
 [*] [b]Composition display: redraws while you pause[/b]: if you stop mid-composition, the window is redrawn about once a second and may blink (0.05 s or less each time in testing); it does not while you keep typing.
 [*] [b]Composition display: multi-line boxes[/b]: the window appears on the line below the caret's line, at the left edge, not right at the caret.
@@ -166,9 +167,10 @@ When you confirm quitting to desktop from the game's menus (main menu, in-game q
 [*] Normal for an unsigned exe; see Quick start step 3.
 [*] Builds and scans: see "Safety and privacy".
 [/list]
-[h3]"Companion tool pz-ime-guard is not running" in game?[/h3]
+[h3]Companion tool not detected in game?[/h3]
 [list]
-[*] The tool was not running when you entered the world.
+[*] The mod did not receive regular replies for this game. For 42.23, download the updated tool from GitHub Releases even if an older copy is running.
+[*] If it keeps waiting, make sure the mod is enabled and both programs run as a regular user. If another game window cannot be identified, close all copies of the game and restart just one.
 [*] No keycap icon in the tray (check the ^ overflow)? Run the exe.
 [/list]
 [h3]The icon lamp is red?[/h3]
@@ -186,7 +188,7 @@ When you confirm quitting to desktop from the game's menus (main menu, in-game q
 No installer.
 [olist]
 [*] [b]Autostart[/b]: if it is ticked, untick it before quitting the tool; if the exe is already gone, type [b]shell:startup[/b] in the File Explorer address bar and delete the pz-ime-guard shortcut.
-[*] [b]Files[/b]: delete the exe. The MinidoracatIMEGuard folder under Zomboid\Lua only holds small state files and can go too.
+[*] [b]Files[/b]: delete the exe. If uninstalling permanently, you can also remove Lua\MinidoracatIMEGuard (including settings) and mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard under Zomboid. Do not move or delete files when changing versions.
 [*] [b]The mod[/b]: unsubscribe from it on the Workshop.
 [/olist]
 === 💬 Feedback

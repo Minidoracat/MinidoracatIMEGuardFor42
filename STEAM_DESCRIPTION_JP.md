@@ -9,7 +9,7 @@
 [h2]📦 必要なもの[/h2]
 [list]
 [*] [b]この MOD[/b]：シングル・マルチ両対応です。マルチではサーバー側で有効にする必要があります。
-[*] [b]連携ツール pz-ime-guard[/b]：GitHub Releases からダウンロードします。Windows 専用です。
+[*] [b]連携ツール pz-ime-guard[/b]：GitHub Releases からダウンロードします。Windows 専用です。42.23 ではツールも更新してください。ワークショップで更新されるのは MOD だけです。
 [*] [b]対応バージョン：[/b]Build 42.20.4+
 [*] [b]途中追加・削除：[/b]どちらも可能
 [*] [b]対応言語：[/b]繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の問題はお知らせください）

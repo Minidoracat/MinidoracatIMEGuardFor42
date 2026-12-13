@@ -109,10 +109,10 @@ fn set_enabled_at(link: &Path, enabled: bool) -> Result<(), String> {
 
 /// COM 生命週期：自己初始化的才自己解除。S_OK 與 S_FALSE 都要配一次 `CoUninitialize`；
 /// RPC_E_CHANGED_MODE 代表這條執行緒已經是別的 apartment（例如 MTA），沿用它，但不能替它解除。
-struct Com(bool);
+pub(super) struct Com(bool);
 
 impl Com {
-    fn init() -> Result<Self, String> {
+    pub(super) fn init() -> Result<Self, String> {
         let hr = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         if hr == RPC_E_CHANGED_MODE {
             return Ok(Self(false));

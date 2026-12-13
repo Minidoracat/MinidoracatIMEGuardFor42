@@ -6,13 +6,12 @@ VK_PROCESSKEY，GLFW 的 win32 後端直接丟掉（win32_window.c），所以�
 Java 之前就消失了。Kahlua 碰不到 user32，MOD 本身無法切換輸入法。
 【分工】本檔只回答三個問題，其餘都由配套的 pz-ime-guard 常駐工具處理：
   1.「玩家現在是不是在打字？」——Core.isDoingTextEntry（GameKeyboard.isKeyDown 用的同一個閘門）的變化寫進
-       %USERPROFILE%\Zomboid\Lua\MinidoracatIMEGuard\state.txt   "1"＝打字中、"0"＝沒有
+       MinidoracatIMEGuard/state.txt   "1"＝打字中、"0"＝沒有
      工具讀它：0 → 把 PZ 視窗切到 en-US；1 → 切回玩家原本的輸入法。
   2.「玩家是不是按了關程序？」——見下方「正常退出」。
   3.「游標在視窗的哪裡、框裡的字變了沒？」——打字中才寫 caret.txt，見下方「組字顯示」。
-工具每 2 秒把 epoch 秒寫進同目錄 heartbeat.txt；進遊戲時讀不到或過期就提醒一次。
-【邊界】getFileWriter 只能寫 Zomboid\Lua\ 下的 txt（LuaManager.getFileWriter）；
-只在內容改變時寫檔，不打字時 OnTickEvenPaused／OnFETick 每 frame 只多一個 Java getter。
+工具每 2 秒把 epoch 秒寫進同目錄 heartbeat.txt；進遊戲後限時確認它有繼續更新。
+【邊界】訊號名稱相對於本次快取的 MOD 儲存空間。只寫變動與失敗補送，不搬移上局的旗標。
 ]]
 
 local TAG = "[MinidoracatIMEGuardFor42]"
@@ -22,21 +21,96 @@ local EXIT_FILE = DIR .. "exiting.txt"
 local HEARTBEAT_FILE = DIR .. "heartbeat.txt"
 local HEARTBEAT_MAX_AGE = 10 -- 秒；工具每 2 秒寫一次
 
+local private = getModStorage ~= nil
+local root = getMyDocumentFolder() .. "/"
+if private then
+    root = root .. "mod_storage/minidoracatimeguardfor42/"
+-- compat-4222: 穩定後刪舊引擎的 Lua 根，保留上面的私有路徑和心跳來源檢查。
+else
+    root = root .. "Lua/"
+end
+
+local function openWriter(name)
+    if private then return getModStorage():writer(name) end
+    -- compat-4222: 穩定後刪舊 writer，保留 ModStorage.writer。
+    return getFileWriter(name, true, false)
+end
+
+local function put(name, content)
+    local writer = openWriter(name)
+    if not writer then return false end
+    writer:write(content)
+    writer:close()
+    return true
+end
+
+local pending
 local lastTyping = nil
 local warnedWriteFailed = false
 local wrapped = {} -- 方法名 -> 我們裝上去的那一份；Lua 重載換新表時比對得出來要不要重裝
 
 local function writeSignal(name, content)
-    local writer = getFileWriter(name, true, false)
-    if not writer then
-        if not warnedWriteFailed then
-            warnedWriteFailed = true
-            print(TAG .. " cannot write Zomboid/Lua/" .. name .. "; companion tool will not see this signal")
-        end
+    local ok, written = pcall(put, name, content)
+    if ok and written then
+        if pending then pending[name] = nil end
         return
     end
-    writer:write(content)
-    writer:close()
+    -- 分享鎖解除後即使狀態沒再變也要補送；新值永遠取代舊值。
+    pending = pending or {}
+    pending[name] = content
+    if not warnedWriteFailed then
+        warnedWriteFailed = true
+        print(TAG .. " cannot write " .. root .. name .. "; companion tool will not see this signal")
+    end
+end
+
+-- Kahlua 的 Java 讀取失敗回零個值，正常檔尾回一個 nil。
+local function isEOF(...)
+    return select("#", ...) == 1 and (...) == nil
+end
+
+local function readHeartbeat()
+    local reader
+    if private then
+        -- reader 和 exists 都會回落到舊 Lua 根。先查實體私檔，不能把舊工具當成已配對。
+        if not fileExists(root .. HEARTBEAT_FILE) then return end
+        reader = getModStorage():reader(HEARTBEAT_FILE)
+    -- compat-4222: 穩定後刪舊 reader，保留實體私檔檢查和 ModStorage.reader。
+    else
+        reader = getFileReader(HEARTBEAT_FILE, false)
+    end
+    if not reader then return end
+    local line = reader:readLine()
+    local complete = isEOF(reader:readLine())
+    reader:close()
+    if private and not fileExists(root .. HEARTBEAT_FILE) then return end
+    if complete and line and string.match(line, "^%d+$") then return tonumber(line) end
+end
+
+local probe
+local function checkHeartbeat()
+    local now = getTimestamp()
+    if probe.last == now then return end
+    local ok, stamp = pcall(readHeartbeat)
+    -- 進場時的舊值加一次未配對的開機就緒訊號，不能冒充兩次回應。
+    if probe.last and ok and stamp and stamp > probe.start and math.abs(now - stamp) <= HEARTBEAT_MAX_AGE then
+        if probe.stamp and stamp > probe.stamp then
+            probe = nil
+            print(TAG .. " companion tool alive")
+            return
+        end
+        probe.stamp = stamp
+    end
+    if now >= probe.start and now < probe.start + 5 then
+        probe.last = now
+        return
+    end
+    probe = nil
+    print(TAG .. " companion tool not detected: " .. root .. HEARTBEAT_FILE .. " missing, invalid or not advancing")
+    local player = getPlayer()
+    if player then
+        player:setHaloNote(getText("UI_MinidoracatIMEGuard_ToolMissing"), 255, 200, 80, 400)
+    end
 end
 
 --[[ 組字顯示（caret.txt，一行 "<seq> <x> <y>"；只有 "<seq>"＝這個框不要畫）
@@ -87,6 +161,13 @@ local function caretOf(j, text)
     return math.floor(x), math.floor(y)
 end
 
+local function publishCaret(line, hide)
+    -- 直接從帳號切到密碼框仍是打字中。先使前一欄的座標過期，即使游標檔被鎖也不會沿用。
+    if hide then writeSignal(STATE_FILE, "1") end
+    caretLine = line
+    writeSignal(CARET_FILE, line)
+end
+
 local function trackCaret(started)
     sinceWrite, sinceScan = sinceWrite + 1, sinceScan + 1
     if started or (box and not box:isFocused()) or (not box and sinceScan >= RESCAN_EVERY) then
@@ -106,19 +187,35 @@ local function trackCaret(started)
     if changed then seq, boxText = seq + 1, text end
     local line = x and (seq .. " " .. x .. " " .. y) or tostring(seq)
     if line ~= caretLine and (changed or sinceWrite >= MOVE_EVERY) then
-        caretLine, sinceWrite = line, 0
-        writeSignal(CARET_FILE, line)
+        sinceWrite = 0
+        publishCaret(line, not x)
     end
 end
 
 local caretBroken = false
+local retryTicks = 0
 
 local function onTick()
+    if probe then checkHeartbeat() end
     local typing = getCore():isDoingTextEntry()
     local started = typing ~= lastTyping
     if started then
         lastTyping = typing
+        if pending then pending[CARET_FILE] = nil end
         writeSignal(STATE_FILE, typing and "1" or "0") -- 先寫：下面的組字顯示出錯不能拖累切換輸入法
+    end
+    if pending then
+        retryTicks = retryTicks + 1
+        if retryTicks >= 15 then
+            local retry = pending
+            pending, retryTicks = nil, 0
+            if retry[EXIT_FILE] then writeSignal(EXIT_FILE, retry[EXIT_FILE]) end
+            if retry[STATE_FILE] then writeSignal(STATE_FILE, retry[STATE_FILE]) end
+            -- 補送 state 會推進工具的時間水位，即使位置沒變也要在它之後重送。
+            if typing and not started and caretLine and (retry[STATE_FILE] or retry[CARET_FILE]) then
+                writeSignal(CARET_FILE, caretLine)
+            end
+        end
     end
     if not typing or caretBroken then return end
     -- 位置要用十幾個 UI 方法，遊戲更新或別的 MOD 的框少了哪一個都會丟錯：出錯一次就整個停用，並叫工具別畫
@@ -127,7 +224,7 @@ local function onTick()
         caretBroken = true
         print(TAG .. " composition display disabled: " .. tostring(err))
         seq = seq + 1
-        writeSignal(CARET_FILE, tostring(seq))
+        publishCaret(tostring(seq), true)
     end
 end
 
@@ -153,7 +250,7 @@ Events.OnFETick.Add(onTick)
 
 殘留處理：關程序前寫的旗標若沒被工具消費掉（工具沒開、被殺掉），會留在磁碟上。OnGameBoot
 （開機 GameWindow、回主選單 IngameState、Lua 重載 Core.ResetLua）一律先寫回 "0"，
-工具那邊也只認自己啟動之後才寫入的版本，兩邊各自擋一次，才不會讓上一局的旗標把下一局停守。
+工具只認本次遊戲程序的訊號，避免讓上一局的旗標把下一局停守。
 ]]
 local function signalExit()
     writeSignal(EXIT_FILE, "1")
@@ -186,27 +283,12 @@ local function hookQuitToDesktop()
 end
 
 Events.OnGameBoot.Add(function()
+    probe, pending, lastTyping, caretLine = nil, nil, nil, nil
     writeSignal(EXIT_FILE, "0")
     hookQuitToDesktop()
 end)
 
-local function toolAlive()
-    local reader = getFileReader(HEARTBEAT_FILE, false)
-    if not reader then return false end
-    local line = reader:readLine()
-    reader:close()
-    local stamp = line and tonumber(line)
-    return stamp ~= nil and math.abs(getTimestamp() - stamp) <= HEARTBEAT_MAX_AGE
-end
-
 Events.OnGameStart.Add(function()
-    if toolAlive() then
-        print(TAG .. " companion tool alive")
-        return
-    end
-    print(TAG .. " companion tool not detected: Zomboid/Lua/" .. HEARTBEAT_FILE .. " missing or stale")
-    local player = getPlayer()
-    if player then
-        player:setHaloNote(getText("UI_MinidoracatIMEGuard_ToolMissing"), 255, 200, 80, 400)
-    end
+    probe = { start = getTimestamp() }
+    checkHeartbeat()
 end)

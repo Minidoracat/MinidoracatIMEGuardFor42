@@ -10,7 +10,7 @@
 //! 打字中另外請輸入法把組字視窗畫出來（PZ 的 GLFW 不讓它自己畫）：只對 PZ 自己的輸入法視窗送
 //! WM_IME_* 重畫／定位／結束訊息，不讀也不改玩家打的內容；見 `Preedit` 與 `Guard::preedit_tick`。
 //!
-//! 檔案協定（預設 %USERPROFILE%\Zomboid\Lua\MinidoracatIMEGuard\；PZ 以 -cachedir 換了位置時用 --state-dir 指定）：
+//! 檔案協定（由 signals::Session 選本次遊戲的單一訊號目錄；-cachedir 用 --state-dir 指定）：
 //!   state.txt      MOD 寫，"1"＝打字中、"0"＝沒有；空檔／其他內容視為未變
 //!   exiting.txt    MOD 寫，"1"＝玩家已確認關程序（視窗還會活很久），"0"／空＝正常；本工具讀到就消費掉
 //!   caret.txt      MOD 寫（打字中才寫），一行 "<seq> <x> <y>"：組字視窗要放的位置（PZ 視窗內像素）與
@@ -34,18 +34,16 @@ use tray_icon::{
 use windows::{
     core::{w, BOOL, HSTRING},
     Win32::Foundation::{
-        CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM, LRESULT, POINT, RECT, WAIT_OBJECT_0, WPARAM,
+        CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM, LRESULT, POINT, RECT, WAIT_OBJECT_0, WPARAM,
     },
     Win32::Globalization::GetUserDefaultUILanguage,
-    Win32::Storage::FileSystem::{
-        FindFirstChangeNotificationW, FindNextChangeNotification, FILE_NOTIFY_CHANGE_LAST_WRITE, FILE_NOTIFY_CHANGE_SIZE,
-    },
+    Win32::Storage::FileSystem::FindNextChangeNotification,
     Win32::UI::Input::Ime::{ImmGetDefaultIMEWnd, CFS_POINT, COMPOSITIONFORM, IMC_SETCOMPOSITIONWINDOW},
     Win32::UI::Input::KeyboardAndMouse::{GetKeyboardLayout, GetKeyboardLayoutList, HKL},
     Win32::System::Threading::{CreateEventW, CreateMutexW, OpenEventW, SetEvent, WaitForSingleObject, EVENT_MODIFY_STATE},
     Win32::UI::Shell::ShellExecuteW,
     Win32::UI::WindowsAndMessaging::{
-        DispatchMessageW, EnumThreadWindows, EnumWindows, GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowTextW,
+        DispatchMessageW, EnumThreadWindows, GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowTextW,
         GetWindowThreadProcessId, IsWindow, IsWindowVisible, MessageBoxW, MsgWaitForMultipleObjects, PeekMessageW,
         PostMessageW, SendMessageCallbackW, SendMessageTimeoutW, TranslateMessage, IDYES, MB_ICONINFORMATION,
         MB_ICONWARNING, MB_OK, MB_YESNO, MSG, PM_REMOVE, QS_ALLINPUT, SMTO_ABORTIFHUNG, SW_SHOWNORMAL,
@@ -53,6 +51,8 @@ use windows::{
     },
 };
 
+mod game;
+mod signals;
 mod startup;
 
 const WM_INPUTLANGCHANGEREQUEST: u32 = 0x0050;
@@ -106,7 +106,7 @@ fn installed_layouts() -> Vec<HKL> {
     }
 }
 
-/// 可見且標題為 "Project Zomboid" 的頂層視窗。
+/// 先排除標題相同的資料夾、網頁等非 GLFW 視窗。
 fn is_game_window(hwnd: HWND) -> bool {
     const TITLE: &[u16] = &[
         b'P' as u16, b'r' as u16, b'o' as u16, b'j' as u16, b'e' as u16, b'c' as u16, b't' as u16, b' ' as u16,
@@ -117,26 +117,11 @@ fn is_game_window(hwnd: HWND) -> bool {
             return false;
         }
         let mut buf = [0u16; 32];
+        let class = GetClassNameW(hwnd, &mut buf) as usize;
+        if &buf[..class] != w!("GLFW30").as_wide() { return false; }
         let len = GetWindowTextW(hwnd, &mut buf) as usize;
         &buf[..len] == TITLE
     }
-}
-
-/// 第一個 `is_game_window` 的頂層視窗（GLFW 視窗 FindWindowW 找不到，EnumWindows 才看得到）。
-/// ponytail: 兩個 client 同機時只守第一個；在前景的那個由 `switch_tick` 優先認。
-fn find_game_window() -> Option<HWND> {
-    unsafe extern "system" fn visit(hwnd: HWND, found: LPARAM) -> BOOL {
-        if is_game_window(hwnd) {
-            unsafe { *(found.0 as *mut Option<HWND>) = Some(hwnd) };
-            return false.into();
-        }
-        true.into()
-    }
-    let mut found: Option<HWND> = None;
-    unsafe {
-        let _ = EnumWindows(Some(visit), LPARAM(&mut found as *mut _ as isize));
-    }
-    found
 }
 
 /// Alt+Tab 切換器、工作檢視、開始功能表那類一閃而過的殼層視窗。它們會短暫成為前景，
@@ -157,23 +142,22 @@ fn is_transient_shell(hwnd: HWND) -> bool {
     SHELLS.contains(&class.as_str())
 }
 
-/// 玩家平常那一份的狀態目錄：PZ 預設的快取目錄 %USERPROFILE%\Zomboid。
-fn default_state_dir() -> PathBuf {
-    let home = std::env::var_os("USERPROFILE").unwrap_or_default();
-    PathBuf::from(home).join("Zomboid").join("Lua").join("MinidoracatIMEGuard")
-}
-
-/// `--state-dir <目錄>`：PZ 以 -cachedir 換了快取位置時（例如 E2E 隔離輪次），指定 MOD 寫訊號的那個 Lua 子目錄。
-/// 沒帶旗標＝Ok(None)；帶了旗標卻缺值回 Err，由 main 直接結束，免得退回預設目錄去碰玩家自己那一份。
+/// 不接受缺值、重複或誤拼的指定，避免回到玩家預設目錄。設定與訊號都限定在指定位置。
 fn state_dir_arg(args: impl Iterator<Item = String>) -> Result<Option<PathBuf>, ()> {
-    let mut rest = args.skip_while(|a| a != "--state-dir");
-    if rest.next().is_none() {
-        return Ok(None);
+    let mut args = args.skip(1);
+    let mut dir = None;
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--startup" => {},
+            "--state-dir" if dir.is_none() => {
+                let path = PathBuf::from(args.next().ok_or(())?.replace('/', "\\"));
+                if signals::cache_for(&path).is_none() { return Err(()); }
+                dir = Some(path);
+            }
+            _ => return Err(()),
+        }
     }
-    match rest.next() {
-        Some(v) if !v.is_empty() && !v.starts_with("--") => Ok(Some(PathBuf::from(v))),
-        _ => Err(()),
-    }
+    Ok(dir)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -237,7 +221,7 @@ struct Strings {
 
 const EN: Strings = Strings {
     paused: "paused",
-    no_game: "waiting for Project Zomboid",
+    no_game: "waiting for Project Zomboid and matching mod signals",
     background: "PZ not in foreground",
     closing: "Project Zomboid is closing — guard stopped",
     no_english: "no non-IME keyboard installed — add English (US) in Windows settings",
@@ -267,7 +251,7 @@ Open the download page?",
 };
 const TW: Strings = Strings {
     paused: "已暫停",
-    no_game: "等待 Project Zomboid 啟動",
+    no_game: "等待 Project Zomboid 與同一份遊戲的 MOD 訊號",
     background: "PZ 不在前景",
     closing: "Project Zomboid 正在關閉，已停止守護",
     no_english: "系統只有輸入法鍵盤，請到 Windows 設定新增英文（美國）鍵盤",
@@ -297,7 +281,7 @@ const TW: Strings = Strings {
 };
 const CN: Strings = Strings {
     paused: "已暂停",
-    no_game: "等待 Project Zomboid 启动",
+    no_game: "等待 Project Zomboid 与同一份游戏的 MOD 信号",
     background: "PZ 不在前台",
     closing: "Project Zomboid 正在关闭，已停止守护",
     no_english: "系统只有输入法键盘，请到 Windows 设置新增英语（美国）键盘",
@@ -327,7 +311,7 @@ const CN: Strings = Strings {
 };
 const JP: Strings = Strings {
     paused: "一時停止中",
-    no_game: "Project Zomboid の起動を待機中",
+    no_game: "Project Zomboid と対応する MOD の信号を待機中",
     background: "PZ が前面にありません",
     closing: "Project Zomboid を終了中、保護を停止しました",
     no_english: "IME 以外のキーボードがありません。Windows 設定で英語（米国）を追加してください",
@@ -358,7 +342,7 @@ const JP: Strings = Strings {
 // 韓文由非母語者撰寫，待母語者校對
 const KO: Strings = Strings {
     paused: "일시 정지됨",
-    no_game: "Project Zomboid 실행 대기 중",
+    no_game: "Project Zomboid 실행 및 해당 모드 신호 대기 중",
     background: "PZ가 전면에 있지 않음",
     closing: "Project Zomboid 종료 중, 보호를 중지했습니다",
     no_english: "IME가 아닌 키보드가 없습니다. Windows 설정에서 영어(미국)를 추가하세요",
@@ -601,7 +585,7 @@ enum ExitSignal {
 /// **只有讀到完整有效值才推進水位**：MOD 用 getFileWriter 先截斷再寫，中間那一瞬間是空檔，
 /// 把空檔或讀失敗當成「這個版本看過了」會整個漏掉退出訊號。也不刪檔——那是 MOD 正在寫的檔，
 /// 刪它只會製造競態；水位本身就足以保證同一個版本不會被認第二次。
-/// 水位起始值＝本工具啟動時間，所以上一局留在磁碟上的舊旗標一律不認。
+/// 水位以本局為界；工具中途重開也不會漏掉正在進行的退出。
 fn exit_verdict(content: Option<&str>, mtime: SystemTime, seen: SystemTime) -> (ExitSignal, SystemTime) {
     if mtime <= seen {
         return (ExitSignal::None, seen);
@@ -669,10 +653,10 @@ impl Takeover {
 /// 座標收小數寫法（Kahlua 的數字是 double）；欄位數不對或不是數字就不認，沿用上一次的。
 fn parse_caret(line: &str) -> Option<(i32, i32)> {
     let mut fields = line.split_ascii_whitespace();
-    fields.next()?.parse::<f64>().ok()?;
+    let seq = fields.next()?.parse::<u64>().ok()?;
     let x = fields.next()?.parse::<f64>().ok()?;
     let y = fields.next()?.parse::<f64>().ok()?;
-    fields.next().is_none().then_some((x as i32, y as i32))
+    (seq > 0 && x.is_finite() && y.is_finite() && fields.next().is_none()).then_some((x as i32, y as i32))
 }
 
 /// 組字顯示只對實機驗過有效的語言開（使用者裁定：補驗後才開）：繁體中文（台灣／香港／澳門；微軟注音
@@ -723,11 +707,8 @@ impl Preedit {
         if line == self.line {
             return;
         }
-        let pos = match parse_caret(line) {
-            Some(pos) => Some(pos),
-            None if line.parse::<f64>().is_ok() => None, // 只有序號：MOD 說這個框不要畫
-            None => return,                              // 空檔（MOD 正在截斷重寫）或壞內容：沿用上一次的
-        };
+        // 密碼框或檔案不完整時都先收掉，不能沿用上一欄的位置。
+        let pos = parse_caret(line);
         self.line = line.to_owned();
         if self.pos != pos {
             self.pos = pos;
@@ -805,18 +786,18 @@ fn composition_sig(game: HWND, thread: u32) -> u64 {
 }
 
 struct Guard {
-    dir: PathBuf,
-    hwnd: Option<HWND>, // 快取；IsWindow 失效才重掃（EnumWindows＋跨程序 GetWindowText 是主要 CPU 來源）
+    session: Option<signals::Session>,
+    typing_since: SystemTime,
     safe: Option<HKL>,
     ime: Option<HKL>,
     typing: bool,
     last_post: Option<(HKL, Instant)>, // 只對「同一目標」限流重送；目標一換立刻送
-    last_heartbeat: Option<Instant>,
+    next_heartbeat: Instant,
     was_fg: bool,                      // 上一輪 PZ 是否在前景；true→false 就進入待還原
     takeover: Takeover, // 責任來源：這輪前景期間對哪個視窗送過「切到安全配置」
     restorer: Restorer,
     exit: ExitLatch,
-    exit_seen: SystemTime, // exiting.txt 已經看過的最新 mtime；起始值＝本工具啟動時間
+    exit_seen: SystemTime,
     preedit: Preedit,
     live: Option<(HWND, u32)>,       // 這一輪可以畫組字的 PZ 視窗與它的執行緒；每輪重算
     preedit_on: Option<(HWND, u32)>, // 最近一次畫組字的對象：不再 live 時對它收尾
@@ -824,15 +805,15 @@ struct Guard {
 }
 
 impl Guard {
-    fn new(dir: PathBuf) -> Self {
+    fn new() -> Self {
         let mut guard = Self {
-            dir,
-            hwnd: None,
+            session: None,
+            typing_since: UNIX_EPOCH,
             safe: None,
             ime: None,
             typing: false,
             last_post: None,
-            last_heartbeat: None,
+            next_heartbeat: Instant::now(),
             was_fg: false,
             takeover: Takeover::default(),
             restorer: Restorer::default(),
@@ -856,38 +837,64 @@ impl Guard {
         }
     }
 
+    fn pair(&mut self, game: Option<game::Game>, cache: &Path, config: &Path, exact: bool) {
+        if self.session.as_ref().map(|s| s.game) == game { return; }
+        if self.session.take().is_some() {
+            self.settle();
+            self.preedit_on = None;
+            self.takeover.forget();
+            self.ime = None;
+            self.rescan_layouts();
+        }
+        let Some(game) = game else { return };
+        let Some(session) = signals::Session::open(game, cache, config, exact) else { return };
+        self.session = Some(session);
+        self.typing = false;
+        self.typing_since = game.start;
+        self.last_post = None;
+        self.preedit = Preedit::at_startup();
+        self.echo_at = None;
+        self.exit = ExitLatch::default();
+        self.exit_seen = game.start;
+        self.next_heartbeat = Instant::now();
+    }
+
     fn read_typing(&mut self) {
-        match fs::read_to_string(self.dir.join("state.txt")).map(|s| s.trim().to_owned()).as_deref() {
-            Ok("1") => self.typing = true,
-            Ok("0") => self.typing = false,
-            _ => {} // 空檔（MOD 正在截斷重寫）或沒有 MOD：沿用上一個狀態
+        let Some(session) = &self.session else { return };
+        if let Some((typing, time)) = signals::flag(&session.dir.join("state.txt"), session.game.start) {
+            if time != self.typing_since || self.typing != typing {
+                self.preedit.pos = None;
+                self.preedit.line.clear();
+            }
+            self.typing = typing;
+            self.typing_since = time;
         }
     }
 
-    /// 退出訊號：只認本工具這個工作階段之後寫的版本（比 mtime）。判讀規則見 `exit_verdict`。
+    fn read_caret(&mut self) {
+        let Some(session) = &self.session else { return };
+        let caret = signals::read(&session.dir.join("caret.txt"), self.typing_since);
+        self.preedit.caret(caret.as_ref().map_or("", |(line, _)| line.trim()));
+    }
+
     fn exit_signal(&mut self) -> ExitSignal {
-        let path = self.dir.join("exiting.txt");
-        let Ok(mtime) = fs::metadata(&path).and_then(|m| m.modified()) else { return ExitSignal::None };
-        if mtime <= self.exit_seen {
-            return ExitSignal::None; // 常見路徑：連讀都不用讀
+        let Some(session) = &self.session else { return ExitSignal::None };
+        let path = session.dir.join("exiting.txt");
+        if !fs::metadata(&path).and_then(|m| m.modified()).is_ok_and(|t| t > self.exit_seen) {
+            return ExitSignal::None;
         }
-        let body = fs::read_to_string(&path).ok();
-        let (signal, seen) = exit_verdict(body.as_deref(), mtime, self.exit_seen);
+        let Some((body, mtime)) = signals::read(&path, session.game.start) else { return ExitSignal::None };
+        let (signal, seen) = exit_verdict(Some(&body), mtime, self.exit_seen);
         self.exit_seen = seen;
         signal
     }
 
     fn heartbeat(&mut self) {
-        if self.last_heartbeat.is_some_and(|t| t.elapsed() < HEARTBEAT_EVERY) {
-            return;
-        }
-        self.last_heartbeat = Some(Instant::now());
-        let secs = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-        let tmp = self.dir.join("heartbeat.tmp");
-        // 先寫暫存再 rename：MOD 讀到的永遠是完整的一行
-        let _ = fs::create_dir_all(&self.dir);
-        if fs::write(&tmp, secs.to_string()).is_ok() {
-            let _ = fs::rename(&tmp, self.dir.join("heartbeat.txt"));
+        let Some(session) = &self.session else { return };
+        let now = Instant::now();
+        if now >= self.next_heartbeat {
+            // Java 恰好開著檔案時 rename 可能失敗，短暫退避後補送。
+            self.next_heartbeat = now + if signals::heartbeat(&session.dir).is_ok() { HEARTBEAT_EVERY } else { TICK * 2 };
         }
     }
 
@@ -1010,11 +1017,7 @@ impl Guard {
             return Status::NoEnglish;
         };
         let fg = unsafe { GetForegroundWindow() };
-        let cached = self.hwnd.filter(|h| unsafe { IsWindow(Some(*h)).as_bool() });
-        // 前景本身就是 PZ 視窗就改認它：先快取到另一個同名視窗（沒關乾淨的上一局等）時，才不會一直當成「不在前景」
-        let cached = if cached != Some(fg) && is_game_window(fg) { Some(fg) } else { cached };
-        let hwnd = cached.or_else(find_game_window);
-        self.hwnd = hwnd;
+        let hwnd = self.session.as_ref().map(|s| s.game.hwnd);
         let signal = self.exit_signal();
         let quitting = self.exit.update(hwnd.map(|h| h.0 as isize), signal);
         let now = Instant::now();
@@ -1030,7 +1033,7 @@ impl Guard {
             });
             // 還原目標永遠不會是遊戲視窗自己（關程序等待中它還是前景，而且已經不處理訊息了），
             // 也不會是 Alt+Tab 切換器那種過渡殼層
-            let target = (!fg.0.is_null() && Some(fg) != hwnd && !is_transient_shell(fg)).then(|| {
+            let target = (!fg.0.is_null() && Some(fg) != hwnd && !is_game_window(fg) && !is_transient_shell(fg)).then(|| {
                 let thread = unsafe { GetWindowThreadProcessId(fg, None) };
                 Foreground { window: fg.0 as isize, thread, layout: unsafe { GetKeyboardLayout(thread) } }
             });
@@ -1071,7 +1074,8 @@ impl Guard {
         };
         let same_target_recently = self.last_post.is_some_and(|(h, t)| h == want && t.elapsed() < RESEND_AFTER);
         let mut posted_safe = false;
-        if current != want && !same_target_recently {
+        if current != want && !same_target_recently && unsafe { GetForegroundWindow() } == hwnd
+            && self.session.as_ref().is_some_and(|s| s.game.owns_window()) {
             self.last_post = Some((want, now));
             posted_safe = want == safe;
             unsafe {
@@ -1081,9 +1085,7 @@ impl Guard {
         // 回讀確認我們真的把這個視窗切走了，才背上還原責任（請求 ≠ 已接受）
         self.guard_tick(hwnd.0 as isize, restore, posted_safe, current == safe);
         if self.typing && preedit_lang(current) {
-            if let Ok(line) = fs::read_to_string(self.dir.join("caret.txt")) {
-                self.preedit.caret(line.trim());
-            }
+            self.read_caret();
             // 沒有位置（舊版 MOD、MOD 說這個框不要畫）就不畫，也不必照重畫節拍醒來
             if self.preedit.pos.is_some() {
                 self.live = Some((hwnd, thread));
@@ -1189,12 +1191,17 @@ fn ask_running_to_quit() -> bool {
     }
 }
 
-fn main() {
+fn main() -> std::process::ExitCode {
+    use std::process::ExitCode;
     let s = strings();
-    let Ok(dir_arg) = state_dir_arg(std::env::args()) else { return };
+    let Ok(dir_arg) = state_dir_arg(std::env::args()) else { return ExitCode::FAILURE };
     // 指定目錄的是自動化（E2E）另開的一份：不佔、也不請走玩家那一份的單一實例，不改開機捷徑；由啟動者以自己的 PID 結束
     let own_instance = dir_arg.is_some();
-    let state_dir = dir_arg.unwrap_or_else(default_state_dir);
+    let Some(cache) = (match &dir_arg {
+        Some(dir) => signals::cache_for(dir),
+        None => game::default_cache(),
+    }) else { return ExitCode::FAILURE };
+    let state_dir = dir_arg.unwrap_or_else(|| cache.join(signals::CONFIG));
     // 開機自動啟動的那一份帶 --startup：第二實例要安靜（開機時彈對話框很煩），手動點開的照常提示
     let from_startup = std::env::args().any(|a| a == "--startup");
     let say = |text: &str| {
@@ -1209,16 +1216,22 @@ fn main() {
         let has_quit_event = unsafe { OpenEventW(EVENT_MODIFY_STATE, false, QUIT_EVENT) }.map(|ev| unsafe { CloseHandle(ev) }).is_ok();
         if has_quit_event && !is_newer(env!("CARGO_PKG_VERSION"), running.trim()) {
             say(s.already_running);
-            return;
+            return ExitCode::SUCCESS;
         }
         if !ask_running_to_quit() || !(0..50).any(|_| { std::thread::sleep(TICK); claim_single_instance() }) {
             say(s.old_running);
-            return;
+            return ExitCode::FAILURE;
         }
     }
     // manual-reset：MsgWaitForMultipleObjects 喚醒時不會把它吃掉，迴圈尾端再查一次
     let quit_event = if own_instance { None } else { unsafe { CreateEventW(None, true, false, QUIT_EVENT) }.ok() };
-    let _ = fs::create_dir_all(&state_dir);
+    let _config_lock = match fs::create_dir_all(&state_dir).and_then(|_| signals::lock(&state_dir)) {
+        Ok(lock) => lock,
+        Err(error) => {
+            if !own_instance { say(&error.to_string()); }
+            return ExitCode::FAILURE;
+        }
+    };
     let _ = fs::write(state_dir.join("running.txt"), env!("CARGO_PKG_VERSION"));
     let about = MenuItem::new(format!("pz-ime-guard {} — MinidoracatIMEGuardFor42", env!("CARGO_PKG_VERSION")), false, None);
     let workshop = MenuItem::new(s.menu_workshop, true, None);
@@ -1236,7 +1249,7 @@ fn main() {
         startup_state = startup::set_enabled(true).and_then(|()| startup::enabled()); // 改寫後回讀確認
     }
     let startup_item = match &startup_state {
-        Ok(on) => CheckMenuItem::new(s.menu_startup, true, *on, None),
+        Ok(on) => CheckMenuItem::new(s.menu_startup, !own_instance, *on, None),
         // 讀不到真實狀態就不能給一個會誤導的勾：停用該項，並把技術細節直接寫在字面上
         Err(e) => CheckMenuItem::new(format!("{} — {e}", s.menu_startup), false, false, None),
     };
@@ -1261,30 +1274,22 @@ fn main() {
         .build()
         .expect("tray icon");
 
-    let mut guard = Guard::new(state_dir.clone());
-    first_run_notice(&guard.dir, s);
+    let mut guard = Guard::new();
+    let mut games = game::Games::default();
+    first_run_notice(&state_dir, s);
     if guard.safe.is_none() {
         no_safe_layout_notice(s);
     }
-    // MOD 一寫 state.txt 就醒來，不用等下一輪；目錄通知拿不到就退回純輪詢（heartbeat 順便把目錄建好）
-    guard.heartbeat();
-    let watch = unsafe {
-        FindFirstChangeNotificationW(
-            &HSTRING::from(guard.dir.as_os_str()),
-            false,
-            FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SIZE,
-        )
-    }
-    .ok();
+    // 舊隔離驅動須先看到一次就緒訊號才會啟動遊戲。未配對絕不續寫。
+    if own_instance { let _ = signals::heartbeat(&state_dir); }
     let (update_tx, update_rx) = mpsc::channel();
     let mut last_update_check: Option<Instant> = None;
-    let handles: Vec<HANDLE> = [watch, quit_event].into_iter().flatten().collect(); // watch 必須在第 0 位
     loop {
         pump_messages();
         while let Ok(event) = MenuEvent::receiver().try_recv() {
             let id = event.id();
             if id == quit.id() {
-                return;
+                return ExitCode::SUCCESS;
             }
             let url = if id == workshop.id() {
                 Some(w!("https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539"))
@@ -1321,6 +1326,7 @@ fn main() {
                 unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(RELEASES_PAGE), None, None, SW_SHOWNORMAL) };
             }
         }
+        guard.pair(games.find(&cache), &cache, &state_dir, own_instance);
         let next = guard.tick(pause.is_checked(), restore.is_checked(), composition.is_checked());
         if next != status {
             status = next;
@@ -1334,14 +1340,17 @@ fn main() {
             _ => TICK,
         };
         unsafe {
-            let woke = MsgWaitForMultipleObjects(Some(&handles), false, wait.as_millis() as u32, QS_ALLINPUT);
+            let watch = guard.session.as_ref().and_then(|s| s.watch);
+            let handles = [watch.or(quit_event).unwrap_or_default(), quit_event.unwrap_or_default()];
+            let count = usize::from(watch.is_some()) + usize::from(quit_event.is_some());
+            let woke = MsgWaitForMultipleObjects(Some(&handles[..count]), false, wait.as_millis() as u32, QS_ALLINPUT);
             if let Some(handle) = watch
                 && woke == WAIT_OBJECT_0
             {
                 let _ = FindNextChangeNotification(handle);
             }
             if quit_event.is_some_and(|ev| WaitForSingleObject(ev, 0) == WAIT_OBJECT_0) {
-                return;
+                return ExitCode::SUCCESS;
             }
         }
     }
@@ -1378,8 +1387,9 @@ mod tests {
     }
 
     #[test]
-    fn state_dir_override_is_explicit_and_the_default_stays_the_players_folder() {
+    fn state_dir_override_is_exact_and_never_falls_back_to_the_players_folder() {
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>().into_iter();
+        // compat-4222: 穩定後將舊目錄範例換成私有根，保留參數邊界測試。
         let run = r"D:\Zomboid_e2e\r1\client1\Lua\MinidoracatIMEGuard";
         assert_eq!(state_dir_arg(args(&["pz-ime-guard.exe"])), Ok(None));
         assert_eq!(state_dir_arg(args(&["pz-ime-guard.exe", "--startup"])), Ok(None));
@@ -1388,10 +1398,17 @@ mod tests {
         // 缺值不可退回預設目錄（那是玩家自己那一份）
         assert_eq!(state_dir_arg(args(&["pz-ime-guard.exe", "--state-dir"])), Err(()));
         assert_eq!(state_dir_arg(args(&["pz-ime-guard.exe", "--state-dir", "--startup"])), Err(()));
-        assert!(default_state_dir().ends_with(r"Zomboid\Lua\MinidoracatIMEGuard"));
+        assert_eq!(state_dir_arg(args(&["tool", "--state-dir", run, "--state-dir", run])), Err(()));
+        assert_eq!(state_dir_arg(args(&["tool", "--state-dir", "  "])), Err(()));
+        assert_eq!(state_dir_arg(args(&["tool", "--state-dir", "relative"])), Err(()));
+        let new = r"D:\測試 輪次\client2\mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard";
+        assert_eq!(state_dir_arg(args(&["tool", "--state-dir", new])), Ok(Some(PathBuf::from(new))));
+        assert_eq!(signals::cache_for(Path::new(new)), Some(PathBuf::from(r"D:\測試 輪次\client2")));
     }
 }
 
+#[cfg(test)]
+mod signal_tests;
 #[cfg(test)]
 mod update_tests {
     use super::is_newer;
@@ -1644,7 +1661,7 @@ mod flow_tests {
 
     /// 桌面本來用 IME，然後玩家進 PZ、我們把它切成 en-US 並回讀確認。
     fn in_game(t: Instant, safe: HKL) -> Guard {
-        let mut g = Guard::new(PathBuf::new());
+        let mut g = Guard::new();
         g.away_tick(t, None, fg(1, IME), safe, true);
         g.away_tick(t + RESTORE_SETTLE, None, fg(1, IME), safe, true);
         assert_eq!(g.restorer.desktop, Some(hkl(IME)));
@@ -1692,7 +1709,7 @@ mod flow_tests {
     fn a_read_back_that_only_lands_after_alt_tab_still_restores() {
         let t = Instant::now();
         let safe = hkl(SAFE);
-        let mut g = Guard::new(PathBuf::new());
+        let mut g = Guard::new();
         g.away_tick(t, None, fg(1, IME), safe, true);
         g.away_tick(t + RESTORE_SETTLE, None, fg(1, IME), safe, true);
         g.guard_tick(PZ, true, true, false); // 送出切換，這一輪還沒被接受
@@ -1763,7 +1780,7 @@ mod preedit_tests {
         p.caret("2"); // 密碼框：只有序號
         assert_eq!(p.beat(t + ms(1), true, false, 0), Beat { end: true, ..Beat::default() }, "畫過的先收掉");
         assert_eq!(p.beat(t + ms(2), true, false, 0), Beat::default(), "之後什麼都不送");
-        p.caret(""); // 空檔與壞內容不算「不要畫」，也不會把它變回要畫
+        p.caret(""); // 不完整的訊號也不能恢復顯示
         p.caret("x");
         assert_eq!(p.beat(t + ms(3), true, false, 0), Beat::default());
         p.caret("3 300 326"); // 換到一般的框

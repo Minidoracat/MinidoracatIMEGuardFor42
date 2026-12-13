@@ -11,7 +11,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [*] [b]啟用 MOD[/b]：訂閱並啟用本 MOD。多人時伺服器必須把本 MOD 列進 mod 清單。
 [*] [b]下載工具[/b]：到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載 [b]pz-ime-guard-版本號.exe[/b]，執行。沒有安裝程式，放在哪個資料夾都可以。
 [*] [b]SmartScreen 提示[/b]：第一次會跳「Windows 已保護您的電腦」（未簽章的正常提示）。點「其他資訊 → 仍要執行」，或先對 exe 右鍵 → 內容 → 勾「解除封鎖」。
-[*] [b]開遊戲[/b]：確認系統匣出現鍵帽圖示後開遊戲。進入世界時若工具沒在跑，MOD 會提醒一次。
+[*] [b]開遊戲[/b]：確認系統匣出現鍵帽圖示後開遊戲。42.23 請同時更新 MOD 和工具，Workshop 不會自動更新工具。
 [/olist]
 {{img:01-smartscreen-zh.jpg}}
 [b]介紹影片[/b]：[url=https://youtu.be/RGuE1GUEs9I]https://youtu.be/RGuE1GUEs9I[/url]（輸入法吃掉移動鍵 → 開守衛就能跑 → 搜尋與聊天打中文 → 切出遊戲還原輸入法）
@@ -46,7 +46,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [h3]打字時看得到組字中的字（實驗性）[/h3]
 [list]
 [*] [b]解決什麼[/b]：PZ 不會顯示輸入法「組字中」的內容，注音符號和還沒送出的字都看不到，只能盲打。新版會在文字游標的位置叫出輸入法自己的組字小視窗，內容跟著你按的鍵更新，候選字清單也跟在旁邊；送出、刪光或取消後自動消失。
-[*] [b]需要[/b]：新版 MOD 和新版工具一起。只更新其中一邊時沒有這項顯示，其他功能照舊。
+[*] [b]需要[/b]：新版 MOD 和新版工具一起使用。
 [*] [b]目前開放的輸入法[/b]：繁體中文、簡體中文、日文輸入法。微軟注音、微軟拼音、微軟日文輸入法已實測；同語言的其他輸入法（倉頡、速成、搜狗拼音、Google 日本語入力等）同樣會開啟，但還沒驗證。
 [*] [b]沒有開放[/b]：韓文輸入法實測沒有效果，不開。
 [*] [b]怎麼關[/b]：右鍵系統匣圖示，取消「打字時顯示組字中的字（實驗性）」。
@@ -97,13 +97,14 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [h3]右鍵選單[/h3]
 [list]
 [*] [b]依序是[/b]：版本、Workshop 頁面、GitHub（原始碼／回報問題）、四個設定（見「設定」）、暫停、結束。
-[*] [b]只會開一份[/b]：重複執行會提示後自動關閉。
+[*] [b]一般啟動只會開一份[/b]：重複執行會提示後自動關閉。
 [/list]
 === 🧰 安全與隱私
 [list]
 [*] [b]單一 exe[/b]：Rust 寫的，不用裝 .NET、Java 或任何執行環境。
 [*] [b]不碰遊戲與按鍵[/b]：不注入遊戲程序、不讀取按鍵、不代送按鍵、不裝鍵盤 hook、不改登錄檔；只透過 Windows 公開 API 切換鍵盤配置，以及在你打字時請輸入法把組字中的字畫出來。
 [*] [b]MOD 是純 Lua[/b]：只把「打字中」、「正常退出」訊號與文字游標在遊戲視窗內的位置寫到 Zomboid 資料夾，不寫你打的內容。
+[*] [b]視窗配對[/b]：工具透過 Windows WMI 在本機核對遊戲使用的快取資料夾，不記錄或傳送啟動參數。
 [*] [b]連線[/b]：工具只在檢查更新時連 GitHub（可在右鍵關閉），不傳送任何使用者資料。
 [*] [b]原始碼公開[/b]：在 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]GitHub[/url]，任何人都能檢視、自行編譯比對。
 [*] [b]建置與掃描[/b]：每一版 exe 由 GitHub Actions 在乾淨環境建置並自動送 VirusTotal，SHA-256 與掃描連結在 Release 頁。
@@ -127,7 +128,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 === ⚠️ 已知限制
 [list]
 [*] [b]只支援 Windows[/b]：Mac／Linux 沒有這個問題。
-[*] [b]同時開兩個 PZ[/b]：同一台電腦同時開兩個 PZ 時，只守第一個視窗。
+[*] [b]同時開兩個 PZ[/b]：每份遊戲要用不同的本機快取資料夾與對應的工具（[url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42#開發]啟動範例[/url]）。共用同一份快取會停止守護，請全部關閉後只開一個。
 [*] [b]還原桌面輸入法屬於盡力而為[/b]：按 X 關窗或遊戲當掉時 MOD 來不及通知工具（見常見問題「Alt+Tab」與「關遊戲」）。
 [*] [b]組字顯示：停手時會重畫[/b]：組字到一半停下來時，組字視窗大約每秒重畫一次，可能看到它閃一下（實測每次 0.05 秒以內）；連續打字時不會。
 [*] [b]組字顯示：多行文字框[/b]：組字視窗出現在游標那一行的下一行、靠左，不是緊貼游標。
@@ -176,7 +177,8 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [/list]
 [h3]進遊戲時出現「未偵測到配套工具」？[/h3]
 [list]
-[*] 代表進入世界時 MOD 沒偵測到工具在跑。
+[*] MOD 沒收到這一局的工具持續回應。42.23 即使舊工具還在執行，也需要從 GitHub Releases 下載新版。
+[*] 若工具一直顯示等待，請確認遊戲已啟用 MOD，且兩者都以一般使用者身分執行。另有無法辨識的遊戲視窗時，先關閉所有遊戲再重開一份。
 [*] 確認系統匣有鍵帽圖示（可能在「^」隱藏區），沒有就執行 exe。
 [/list]
 [h3]圖示是紅燈？[/h3]
@@ -194,7 +196,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 工具沒有安裝程式。
 [olist]
 [*] [b]自動啟動[/b]：若曾勾「登入 Windows 時自動啟動」，先取消勾選再結束工具；已經刪掉 exe 的話，在檔案總管網址列輸入 [b]shell:startup[/b]，刪掉裡面的 pz-ime-guard 捷徑。
-[*] [b]刪檔[/b]：刪掉 exe。Zomboid\Lua 下的 MinidoracatIMEGuard 資料夾只放幾個小狀態檔，可一併刪除。
+[*] [b]刪檔[/b]：刪掉 exe。不再使用時，可一併刪除 Zomboid 下的 Lua\MinidoracatIMEGuard（含設定）和 mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard。升降版本不必刪檔或搬檔。
 [*] [b]MOD[/b]：在 Workshop 取消訂閱即可。
 [/olist]
 === 💬 回報方式

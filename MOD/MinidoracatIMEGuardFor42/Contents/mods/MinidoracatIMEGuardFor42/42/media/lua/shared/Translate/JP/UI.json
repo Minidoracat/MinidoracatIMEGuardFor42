@@ -1,3 +1,3 @@
 {
-  "UI_MinidoracatIMEGuard_ToolMissing": "IME Guard：連携ツール pz-ime-guard が起動していません。Workshop ページからダウンロードしてください。"
+  "UI_MinidoracatIMEGuard_ToolMissing": "IME Guard：連携ツールが見つかりません。GitHub Releases から最新版の pz-ime-guard を入手して起動してください。"
 }
