@@ -2,5 +2,15 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "dependencyDashboard": { "enabled": false },
+  "automerge": false,
+  "timezone": "Asia/Taipei",
+  "schedule": ["before 6am on monday"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["major"],
+      "groupName": null
+    }
   ]
 }
