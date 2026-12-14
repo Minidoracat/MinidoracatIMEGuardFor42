@@ -10,7 +10,7 @@
 [list]
 [*] [b]本 MOD[/b]：單人、多人都能用；多人需伺服器啟用本 MOD。
 [*] [b]配套工具 pz-ime-guard[/b]：從 GitHub Releases 下載，僅 Windows。42.23 請一併更新工具，只更新 Workshop 不會更新工具。
-[*] [b]支援版本：[/b]Build 42.20.4+
+[*] [b]支援版本：[/b]Build 42.23.0+
 [*] [b]中途加入／移除：[/b]都可以
 [*] [b]介面語言：[/b]繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻譯有問題請回報）
 [/list]

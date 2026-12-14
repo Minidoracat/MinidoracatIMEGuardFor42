@@ -17,16 +17,10 @@ const PRIVATE: &str = r"mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard
 /// 指定完整目錄時，只反推快取身分以比對視窗，絕不改讀同層另一個版本。
 pub(super) fn cache_for(dir: &Path) -> Option<PathBuf> {
     if !dir.is_absolute() { return None; }
-    // compat-4222: 穩定後只接收 PRIVATE，CONFIG 仍用於一般啟動的設定與接手。
-    for suffix in [PRIVATE, CONFIG] {
-        let mut parts = dir.components();
-        if Path::new(suffix).iter().rev().all(|name| {
-            parts.next_back().is_some_and(|part| part.as_os_str().eq_ignore_ascii_case(name))
-        }) {
-            return Some(parts.as_path().to_owned());
-        }
-    }
-    None
+    let mut parts = dir.components();
+    Path::new(PRIVATE).iter().rev().all(|name| {
+        parts.next_back().is_some_and(|part| part.as_os_str().eq_ignore_ascii_case(name))
+    }).then(|| parts.as_path().to_owned())
 }
 
 /// 用檔案本身互斥，大小寫與同一目錄的別名也共用同一把鎖。程序退出即釋放。
@@ -61,12 +55,8 @@ fn signal_root(version: &str) -> Option<&'static str> {
     let major = fields.next()?.parse::<u32>().ok()?;
     let minor = fields.next()?.parse::<u32>().ok()?;
     if !fields.next()?.as_bytes().first()?.is_ascii_digit() { return None; }
-    match (major, minor) {
-        // compat-4222: 穩定後刪舊版訊號根，保留設定目錄與精確指定的隔離檢查。
-        (42, 20..=22) => Some(CONFIG),
-        (42, 23..) => Some(PRIVATE),
-        _ => None,
-    }
+    // 42.22 以前的遊戲寫舊 Lua 根，已不支援：不配對，也不把設定目錄當訊號根。
+    (major == 42 && minor >= 23).then_some(PRIVATE)
 }
 
 pub(super) struct Session {
@@ -85,7 +75,7 @@ impl Session {
             && dir.iter().zip(config).all(|(a, b)| a.eq_ignore_ascii_case(b))) { return None; }
         flag(&dir.join("state.txt"), game.start)?;
         flag(&dir.join("exiting.txt"), game.start)?;
-        let lock = if exact || dir == config { None } else { Some(lock(&dir).ok()?) };
+        let lock = if exact { None } else { Some(lock(&dir).ok()?) };
         let watch = unsafe {
             FindFirstChangeNotificationW(&HSTRING::from(dir.as_os_str()), false,
                 FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SIZE)

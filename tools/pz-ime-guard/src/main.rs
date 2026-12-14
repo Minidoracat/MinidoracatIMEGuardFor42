@@ -582,7 +582,7 @@ enum ExitSignal {
 }
 
 /// exiting.txt 的判讀。回傳（這一輪的訊號、新的水位）。
-/// **只有讀到完整有效值才推進水位**：MOD 用 getFileWriter 先截斷再寫，中間那一瞬間是空檔，
+/// **只有讀到完整有效值才推進水位**：MOD 的 writer 先截斷再寫，中間那一瞬間是空檔，
 /// 把空檔或讀失敗當成「這個版本看過了」會整個漏掉退出訊號。也不刪檔——那是 MOD 正在寫的檔，
 /// 刪它只會製造競態；水位本身就足以保證同一個版本不會被認第二次。
 /// 水位以本局為界；工具中途重開也不會漏掉正在進行的退出。
@@ -1389,8 +1389,7 @@ mod tests {
     #[test]
     fn state_dir_override_is_exact_and_never_falls_back_to_the_players_folder() {
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>().into_iter();
-        // compat-4222: 穩定後將舊目錄範例換成私有根，保留參數邊界測試。
-        let run = r"D:\Zomboid_e2e\r1\client1\Lua\MinidoracatIMEGuard";
+        let run = r"D:\Zomboid_e2e\r1\client1\mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard";
         assert_eq!(state_dir_arg(args(&["pz-ime-guard.exe"])), Ok(None));
         assert_eq!(state_dir_arg(args(&["pz-ime-guard.exe", "--startup"])), Ok(None));
         assert_eq!(state_dir_arg(args(&["pz-ime-guard.exe", "--state-dir", run])), Ok(Some(PathBuf::from(run))));
@@ -1401,6 +1400,7 @@ mod tests {
         assert_eq!(state_dir_arg(args(&["tool", "--state-dir", run, "--state-dir", run])), Err(()));
         assert_eq!(state_dir_arg(args(&["tool", "--state-dir", "  "])), Err(()));
         assert_eq!(state_dir_arg(args(&["tool", "--state-dir", "relative"])), Err(()));
+        assert_eq!(state_dir_arg(args(&["tool", "--state-dir", r"D:\Zomboid_e2e\r1\client1\Lua\MinidoracatIMEGuard"])), Err(()), "42.22 舊根已不支援");
         let new = r"D:\測試 輪次\client2\mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard";
         assert_eq!(state_dir_arg(args(&["tool", "--state-dir", new])), Ok(Some(PathBuf::from(new))));
         assert_eq!(signals::cache_for(Path::new(new)), Some(PathBuf::from(r"D:\測試 輪次\client2")));

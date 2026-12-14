@@ -21,23 +21,10 @@ local EXIT_FILE = DIR .. "exiting.txt"
 local HEARTBEAT_FILE = DIR .. "heartbeat.txt"
 local HEARTBEAT_MAX_AGE = 10 -- 秒；工具每 2 秒寫一次
 
-local private = getModStorage ~= nil
-local root = getMyDocumentFolder() .. "/"
-if private then
-    root = root .. "mod_storage/minidoracatimeguardfor42/"
--- compat-4222: 穩定後刪舊引擎的 Lua 根，保留上面的私有路徑和心跳來源檢查。
-else
-    root = root .. "Lua/"
-end
-
-local function openWriter(name)
-    if private then return getModStorage():writer(name) end
-    -- compat-4222: 穩定後刪舊 writer，保留 ModStorage.writer。
-    return getFileWriter(name, true, false)
-end
+local root = getMyDocumentFolder() .. "/mod_storage/minidoracatimeguardfor42/"
 
 local function put(name, content)
-    local writer = openWriter(name)
+    local writer = getModStorage():writer(name)
     if not writer then return false end
     writer:write(content)
     writer:close()
@@ -70,20 +57,14 @@ local function isEOF(...)
 end
 
 local function readHeartbeat()
-    local reader
-    if private then
-        -- reader 和 exists 都會回落到舊 Lua 根。先查實體私檔，不能把舊工具當成已配對。
-        if not fileExists(root .. HEARTBEAT_FILE) then return end
-        reader = getModStorage():reader(HEARTBEAT_FILE)
-    -- compat-4222: 穩定後刪舊 reader，保留實體私檔檢查和 ModStorage.reader。
-    else
-        reader = getFileReader(HEARTBEAT_FILE, false)
-    end
+    -- reader 和 exists 都會回落到舊 Lua 根。先查實體私檔，不能把舊工具當成已配對。
+    if not fileExists(root .. HEARTBEAT_FILE) then return end
+    local reader = getModStorage():reader(HEARTBEAT_FILE)
     if not reader then return end
     local line = reader:readLine()
     local complete = isEOF(reader:readLine())
     reader:close()
-    if private and not fileExists(root .. HEARTBEAT_FILE) then return end
+    if not fileExists(root .. HEARTBEAT_FILE) then return end
     if complete and line and string.match(line, "^%d+$") then return tonumber(line) end
 end
 

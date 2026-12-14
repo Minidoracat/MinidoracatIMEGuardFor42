@@ -11,7 +11,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [*] [b]啟用 MOD[/b]：訂閱並啟用本 MOD。多人時伺服器必須把本 MOD 列進 mod 清單。
 [*] [b]下載工具[/b]：到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載 [b]pz-ime-guard-版本號.exe[/b]，執行。沒有安裝程式，放在哪個資料夾都可以。
 [*] [b]SmartScreen 提示[/b]：第一次會跳「Windows 已保護您的電腦」（未簽章的正常提示）。點「其他資訊 → 仍要執行」，或先對 exe 右鍵 → 內容 → 勾「解除封鎖」。
-[*] [b]開遊戲[/b]：確認系統匣出現鍵帽圖示後開遊戲。42.23 請同時更新 MOD 和工具，Workshop 不會自動更新工具。
+[*] [b]開遊戲[/b]：確認系統匣出現鍵帽圖示後開遊戲。需要遊戲 42.23.0 以上；42.23 請同時更新 MOD 和工具，Workshop 不會自動更新工具。
 [/olist]
 {{img:01-smartscreen-zh.jpg}}
 [b]介紹影片[/b]：[url=https://youtu.be/RGuE1GUEs9I]https://youtu.be/RGuE1GUEs9I[/url]（輸入法吃掉移動鍵 → 開守衛就能跑 → 搜尋與聊天打中文 → 切出遊戲還原輸入法）
@@ -178,7 +178,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [h3]進遊戲時出現「未偵測到配套工具」？[/h3]
 [list]
 [*] MOD 沒收到這一局的工具持續回應。42.23 即使舊工具還在執行，也需要從 GitHub Releases 下載新版。
-[*] 若工具一直顯示等待，請確認遊戲已啟用 MOD，且兩者都以一般使用者身分執行。另有無法辨識的遊戲視窗時，先關閉所有遊戲再重開一份。
+[*] 若工具一直顯示等待，請確認遊戲是 42.23.0 以上（新工具不守 42.22）、已啟用 MOD，且兩者都以一般使用者身分執行。另有無法辨識的遊戲視窗時，先關閉所有遊戲再重開一份。
 [*] 確認系統匣有鍵帽圖示（可能在「^」隱藏區），沒有就執行 exe。
 [/list]
 [h3]圖示是紅燈？[/h3]

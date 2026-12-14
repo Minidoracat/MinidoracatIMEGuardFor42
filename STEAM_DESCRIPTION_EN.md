@@ -10,7 +10,7 @@ It keeps PZ on an English keyboard while you play and switches back to your own 
 [list]
 [*] [b]This mod[/b]: singleplayer and multiplayer; in multiplayer the server must enable it.
 [*] [b]Companion tool pz-ime-guard[/b]: download from GitHub Releases. Windows only. For 42.23, update the tool too. Workshop updates only the mod.
-[*] [b]Game version:[/b] Build 42.20.4+
+[*] [b]Game version:[/b] Build 42.23.0+
 [*] [b]Add/remove mid-save:[/b] safe either way
 [*] [b]Languages:[/b] 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
 [/list]

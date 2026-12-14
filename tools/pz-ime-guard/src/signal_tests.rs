@@ -26,7 +26,7 @@ fn write(dir: &Path, file: &str, data: &str, when: SystemTime) {
 }
 
 #[test]
-fn one_guard_survives_upgrades_downgrades_and_restarts_without_combining_roots() {
+fn one_guard_survives_restarts_without_reading_the_old_lua_root() {
     let temp = Cache::new("versions");
     let cache = &temp.0;
     let config = cache.join(signals::CONFIG);
@@ -40,12 +40,11 @@ fn one_guard_survives_upgrades_downgrades_and_restarts_without_combining_roots()
     fs::write(config.join("settings.txt"), "check_updates=0").unwrap();
     let _config = signals::lock(&config).unwrap();
     let mut id = 0;
-    // compat-4222: 穩定後移除升降版輪替，保留反向舊根、重開與訊號水位。
-    for version in ["42.22.2", "42.23.0-RC4", "42.23.0", "42.22.2", "42.23.0-RC4"] {
+    for version in ["42.23.0-RC4", "42.23.0", "42.23.0"] {
         id += 1;
         let game = game(id);
         let t = game.start + Duration::from_secs(2);
-        let (dir, other) = if version == "42.22.2" { (&config, &private) } else { (&private, &config) };
+        let (dir, other) = (&private, &config);
         write(cache, "version.txt", &format!("{version} revision\nrevision=abc"), t + Duration::from_secs(4));
         for (name, value) in [("state.txt", "0"), ("exiting.txt", "0"), ("caret.txt", "9 99 99")] {
             write(other, name, value, t + Duration::from_secs(10));
@@ -86,7 +85,15 @@ fn one_guard_survives_upgrades_downgrades_and_restarts_without_combining_roots()
         assert_eq!(fs::read_to_string(other.join("heartbeat.txt")).unwrap(), "old");
         assert_eq!(fs::read_to_string(config.join("settings.txt")).unwrap(), "check_updates=0");
     }
-    g.pair(None, cache, &config, false);
+    let game = game(id + 1);
+    let t = game.start + Duration::from_secs(2);
+    write(cache, "version.txt", "42.22.2 revision", t);
+    for dir in [&config, &private] {
+        write(dir, "state.txt", "1", t);
+        write(dir, "exiting.txt", "0", t);
+    }
+    g.pair(Some(game), cache, &config, false);
+    assert!(g.session.is_none(), "42.22 已不支援：兩根旗標都有效也不配對");
     assert!(signals::lock(&private).is_ok());
 }
 

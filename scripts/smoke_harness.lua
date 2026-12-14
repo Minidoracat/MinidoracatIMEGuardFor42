@@ -71,12 +71,12 @@ UIFont = { Small = "Small" }
 function getTextManager()
     return { MeasureStringX = function(_, font, s) return (font == "Big" and 10 or 7) * #s end, getFontHeight = function() return 20 end }
 end
-function getFileWriter(name, _, _)
+local function rawWriter(name)
     if not writerAvailable then return nil end
     files[name] = ""
     return { write = function(_, s) files[name] = files[name] .. s end, close = function() end }
 end
-function getFileReader(name, _)
+local function rawReader(name)
     local content = files[name]
     if content == nil then return nil end
     local pos = 1
@@ -99,9 +99,32 @@ Events = setmetatable({}, {
 })
 local function fire(name) for _, fn in ipairs(handlers[name] or {}) do fn() end end
 
+-- 42.23 的 ModStorage：reader 找不到私檔時回落到舊 Lua 根（old），只有絕對路徑 fileExists 看得出實體私檔。
+local HB = "MinidoracatIMEGuard/heartbeat.txt"
+local private = cache .. "/mod_storage/minidoracatimeguardfor42/"
+local reads = 0
+function fileExists(path)
+    assert(path == private .. HB)
+    return files[HB] ~= nil
+end
+local storage = {
+    writer = function(_, name) return rawWriter(name) end,
+    reader = function(_, name)
+        reads = reads + 1
+        if files[name] ~= nil then return rawReader(name) end
+        local current = files
+        files = old
+        local reader = rawReader(name)
+        files = current
+        return reader
+    end,
+}
+function getModStorage() return storage end
+function getFileWriter() error("legacy writer used") end
+function getFileReader() error("legacy reader used") end
+
 -- ===== 載入受測程式碼 =====
 local chunk = assert(loadfile(MEDIA .. "/client/IMEGuard/MinidoracatIMEGuard.lua"))
--- compat-4222: 穩定後首輪也裝上下方的私有儲存；保留舊心跳回落反例。
 chunk()
 
 -- ===== 測試工具 =====
@@ -110,18 +133,17 @@ local function check(ok, label)
     if ok then io.write("  PASS  ", label, "\n")
     else failures = failures + 1; io.write("  FAIL  ", label, "\n") end
 end
-local STATE, HB = "MinidoracatIMEGuard/state.txt", "MinidoracatIMEGuard/heartbeat.txt"
+local STATE = "MinidoracatIMEGuard/state.txt"
 local CARET = "MinidoracatIMEGuard/caret.txt"
 
 -- ===== 情境一：打字狀態變化才寫檔，內容 1/0 =====
 io.write("情境一：訊號寫檔\n")
 check(#handlers.OnTickEvenPaused == 1 and #handlers.OnFETick == 1, "遊戲內與主選單各掛一個 tick handler")
 local writes, order = {}, {} -- 每個檔寫了幾次、寫的先後
-local rawWriter = getFileWriter
-getFileWriter = function(name, ...)
+storage.writer = function(_, name)
     writes[name] = (writes[name] or 0) + 1
     order[#order + 1] = name
-    return rawWriter(name, ...)
+    return rawWriter(name)
 end
 local function n(name) return writes[name] or 0 end
 fire("OnTickEvenPaused")
@@ -143,7 +165,7 @@ writerAvailable = false
 local before = #prints
 typing = true; fire("OnTickEvenPaused")
 typing = false; fire("OnTickEvenPaused")
-check(#prints == before + 1 and prints[#prints]:find("cannot write", 1, true), "getFileWriter 回 nil：一次警告，後續靜默")
+check(#prints == before + 1 and prints[#prints]:find("cannot write", 1, true), "writer 回 nil：一次警告，後續靜默")
 writerAvailable = true
 
 -- ===== 情境三：進遊戲時的工具在線判定 =====
@@ -295,31 +317,11 @@ check(scans == 1 and n(CARET) == wrote, "之後不再掃 UI 樹、不再寫 care
 typing = false; tick()
 check(files[STATE] == "0", "停用組字顯示後，結束打字仍寫 0")
 
-io.write("情境六：RC4 私有儲存、舊根回落、重開與短暫寫入失敗\n")
+io.write("情境六：舊 Lua 根回落、重開與短暫寫入失敗\n")
 old, files = files, {}
 old[STATE], old[CARET], old[EXIT] = "1", "90 9 9", "1"
-local private = cache .. "/mod_storage/minidoracatimeguardfor42/"
-local reads = 0
-function fileExists(path)
-    assert(path == private .. HB)
-    return files[HB] ~= nil
-end
-local rawReader = getFileReader
-local storage = {
-    writer = function(_, name) return rawWriter(name) end,
-    reader = function(_, name)
-        reads = reads + 1
-        if files[name] ~= nil then return rawReader(name) end
-        local current = files
-        files = old
-        local reader = rawReader(name)
-        files = current
-        return reader
-    end,
-}
-function getModStorage() return storage end
-function getFileWriter() error("legacy writer used") end
-function getFileReader() error("legacy reader used") end
+storage.writer = function(_, name) return rawWriter(name) end
+reads = 0
 local function boot()
     handlers, MainScreen, ui, typing = {}, { quitToDesktop = function() end }, {}, false
     chunk()

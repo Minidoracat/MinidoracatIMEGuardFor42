@@ -53,7 +53,7 @@ Windows 上只要中文／日文／韓文輸入法處於組字模式，按下的
 - 工具（Rust，單一 exe）：透過 Windows WMI 在本機辨識遊戲視窗所用的快取資料夾，不記錄或傳送啟動參數。確認版本和本次遊戲的訊號後，監看同一個目錄，MOD 一寫檔就醒來。需要切換時對前景遊戲送 `WM_INPUTLANGCHANGEREQUEST`，下一輪回讀確認。還原桌面只對穩定的非遊戲前景視窗有限次重試並回讀。不裝鍵盤 hook、不代送按鍵、不改登錄檔。配對後每 2 秒更新 `heartbeat.txt`；MOD 進場時確認它有持續更新。
 - 組字顯示：PZ 的視窗程式庫不把「組字開始／更新／結束」通知交給輸入法的介面，所以組字視窗從不出現。打字期間（PZ 在前景、配置是繁體中文、簡體中文或日文輸入法、選項開著、MOD 給了位置），工具每 33 ms 對 PZ 視窗的輸入法介面視窗送一次這些通知（`WM_IME_STARTCOMPOSITION`、`WM_IME_COMPOSITION`），請它照現況重畫，並用 `IMC_SETCOMPOSITIONWINDOW` 把位置設成 `caret.txt` 的座標；文字一變或組字視窗靜止 0.4 秒時先送一次「組字結束」（`WM_IME_ENDCOMPOSITION`）清掉舊內容。工具不讀也不改組字內容。PZ 離開前景、文字框關閉、選項關掉、暫停或工具結束時，對 PZ 的輸入法介面視窗送一次「組字結束」把視窗收掉：這是工具唯一會在 PZ 不在前景時送給 PZ 的訊息。工具啟動後第一次看到 PZ 在前景時也送一次（選項關著也送），清掉上一份工具被強制結束時留下的組字視窗。
 
-退場條件：PZ 本身開始使用 GLFW 的輸入法支援（不打字時關掉輸入法）時，這個 MOD 就不再需要。PZ 用的 LWJGL 已經內含這項支援（[LWJGL #946](https://github.com/LWJGL/lwjgl3/issues/946)，2023 年 12 月併入），但到 42.22.2 為止遊戲沒有使用它。
+退場條件：PZ 本身開始使用 GLFW 的輸入法支援（不打字時關掉輸入法）時，這個 MOD 就不再需要。PZ 用的 LWJGL 已經內含這項支援（[LWJGL #946](https://github.com/LWJGL/lwjgl3/issues/946)，2023 年 12 月併入），但到 42.23.0 為止遊戲沒有使用它。
 
 **支援哪些輸入法**：工具只看 Windows 鍵盤配置的語言，不認輸入法品牌。凡是 Windows 歸類為「輸入法（IME）」而非「鍵盤配置」的語系都視為會攔按鍵：中文（注音、無蝦米、倉頡、微軟／搜狗拼音、RIME…）、日文（Microsoft IME、Google 日本語入力…）、韓文——中、日有 PZ 玩家實證，韓文依微軟文件與 imgui 記錄確認同樣發 `VK_PROCESSKEY`；越南文 Telex／VNI、印度語系 Phonetic、切羅基、阿姆哈拉、提格利尼亞依微軟文件同為 IME，機制相同但沒有實機驗證。其他配置（英文各國變體、俄、德、法、泰…）視為安全、完全不介入。打字時切回的是「你在 PZ 視窗上最後用過的那個輸入法」，不是系統預設——裝了兩種想換另一種，在聊天框按住 Win、連按空白鍵選到它再放開（只按一下換不過去），之後就記住。系統裡完全沒有非 IME 配置（只裝了注音、沒裝英文）時工具無事可做：啟動時會彈警告，按「是」直接開 Windows 語言設定頁；圖示變紅，你在設定裡新增「英文（美國）」後不用重啟，工具會自己偵測到並開始運作。
 
@@ -63,10 +63,8 @@ Windows 上只要中文／日文／韓文輸入法處於組字模式，按下的
 
 - Lua：`MOD/MinidoracatIMEGuardFor42/Contents/mods/MinidoracatIMEGuardFor42/42/media/lua/client/IMEGuard/`
 - 工具：`tools/pz-ime-guard/`，`cargo build --release` 產出 `target/release/pz-ime-guard.exe`（`.cargo/config.toml` 已設靜態 CRT）
-- 一般啟動不用參數。預設快取為 `%USERPROFILE%\Zomboid`，工具會依本次遊戲版本選擇訊號目錄，設定仍留在 `Lua\MinidoracatIMEGuard`，不用搬檔。
-- 自訂快取／隔離測試：請用本機磁碟的絕對路徑，不用網路磁碟、目錄連結或相對路徑。若遊戲帶 `-cachedir="D:\PZ Test"`，工具請依遊戲版本指定下列完整目錄，不會改讀另一個目錄。每份工具使用自己的設定，不接管預設實例、不改開機捷徑，由啟動者結束。鍵盤仍是共用資源，送鍵測試須事先取得使用者授權並暫停既有工具。
-  - 42.23：`pz-ime-guard.exe --state-dir "D:\PZ Test\mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard"`
-  - 42.22：`pz-ime-guard.exe --state-dir "D:\PZ Test\Lua\MinidoracatIMEGuard"`
+- 一般啟動不用參數。預設快取為 `%USERPROFILE%\Zomboid`，訊號目錄是其下的 `mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard`，設定仍留在 `Lua\MinidoracatIMEGuard`，不用搬檔。只支援 42.23.0 以後的遊戲；42.22 以前的遊戲不會配對。
+- 自訂快取／隔離測試：請用本機磁碟的絕對路徑，不用網路磁碟、目錄連結或相對路徑。若遊戲帶 `-cachedir="D:\PZ Test"`，工具指定 `pz-ime-guard.exe --state-dir "D:\PZ Test\mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard"`（完整目錄，不會改讀另一個目錄）。每份工具使用自己的設定，不接管預設實例、不改開機捷徑，由啟動者結束。鍵盤仍是共用資源，送鍵測試須事先取得使用者授權並暫停既有工具。
 - 閘門（提交前都要綠）：`uv run scripts/verify_mod.py`、`lua scripts/smoke_harness.lua`，以及工具的 `cargo build --release`、`cargo test --release`（`--manifest-path tools/pz-ime-guard/Cargo.toml`；exe 執行中時 link 會失敗，先關掉）
 - `link_workshop.bat`／`PZ_Test.bat`／`Publish_Workshop.bat` 用法同家族其他 MOD
 

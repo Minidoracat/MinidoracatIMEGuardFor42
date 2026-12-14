@@ -11,7 +11,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [*] [b]Enable the mod[/b]: subscribe to and enable this mod (in multiplayer the server must list it).
 [*] [b]Get the tool[/b]: download [b]pz-ime-guard-<version>.exe[/b] from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it (no installer, any folder).
 [*] [b]SmartScreen[/b]: first launch shows "Windows protected your PC" (normal for an unsigned exe). Click "More info → Run anyway", or first tick "Unblock" in the exe's Properties.
-[*] [b]Play[/b]: start the game when the keycap appears in the tray. For 42.23, update both the mod and the tool. Workshop updates do not update the tool.
+[*] [b]Play[/b]: start the game when the keycap appears in the tray. Requires game 42.23.0 or later. For 42.23, update both the mod and the tool. Workshop updates do not update the tool.
 [/olist]
 [b]Intro video[/b]: [url=https://youtu.be/bgYNjQxmhco]https://youtu.be/bgYNjQxmhco[/url] (the IME eats WASD → turn on the guard and run → type in search and chat → your desktop IME comes back when you leave)
 === 🧰 Why you need it
@@ -170,7 +170,7 @@ When you confirm quitting to desktop from the game's menus (main menu, in-game q
 [h3]Companion tool not detected in game?[/h3]
 [list]
 [*] The mod did not receive regular replies for this game. For 42.23, download the updated tool from GitHub Releases even if an older copy is running.
-[*] If it keeps waiting, make sure the mod is enabled and both programs run as a regular user. If another game window cannot be identified, close all copies of the game and restart just one.
+[*] If it keeps waiting, make sure the game is 42.23.0 or later (the new tool does not guard 42.22), the mod is enabled and both programs run as a regular user. If another game window cannot be identified, close all copies of the game and restart just one.
 [*] No keycap icon in the tray (check the ^ overflow)? Run the exe.
 [/list]
 [h3]The icon lamp is red?[/h3]
