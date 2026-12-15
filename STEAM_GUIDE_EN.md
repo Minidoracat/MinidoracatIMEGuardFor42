@@ -132,7 +132,7 @@ The tool looks at the language of the Windows keyboard layout, not the IME brand
 [*] [b]Composition display: very long single lines[/b]: once the text is wider than the box, the window stays at the box's right edge.
 [*] [b]Composition display: looks[/b]: it is the IME's own window; its font and colors come from the IME, not the game.
 [*] [b]Composition display: not in password boxes[/b]: fields the game masks with asterisks (server and account passwords) never get a composition window, so your keystrokes are not shown next to them; you type blind there as before.
-[*] [b]Composition display: tool killed[/b]: if the tool is ended from Task Manager or crashes while you are typing, a composition window that no longer updates may stay on screen; starting the tool again clears it (even with the option off).
+[*] [b]Composition display: tool killed[/b]: if you end the tool in Task Manager or it crashes while you type, a frozen composition window may stay on screen. Restart the tool and switch back to the game to clear it, even if composition display is off.
 [*] [b]Composition display: non-vanilla text boxes[/b]: input fields not built on the game's own text box give no caret position, so the window appears at a fixed spot below the middle of the screen.
 [/list]
 === ❓ FAQ

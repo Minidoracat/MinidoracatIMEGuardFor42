@@ -16,7 +16,8 @@
 //!   caret.txt      MOD 寫（打字中才寫），一行 "<seq> <x> <y>"：組字視窗要放的位置（PZ 視窗內像素）與
 //!                  「框內文字變了幾次」；只有 "<seq>"＝這個框不要畫（密碼框、MOD 算不出位置）；
 //!                  空檔／其他內容視為未變。只有組字顯示用它，切換輸入法不看
-//!   heartbeat.txt  本工具每 2 s 寫 epoch 秒；MOD 進遊戲時讀不到或過期就提醒玩家
+//!   heartbeat.txt  本工具每 2 s 寫 epoch 秒；MOD 進遊戲時讀不到或過期就提醒玩家。每輪最後才寫：PZ 在前景時，
+//!                  那一輪欠它的「組字結束」已經送出，看到心跳就打字的人不會撞上上一份工具留下的組字視窗
 //!   running.txt    執行中那一份的版本號；較新版啟動時據此決定要不要請它退出（見 main）
 #![windows_subsystem = "windows"]
 
@@ -754,6 +755,14 @@ impl Preedit {
     }
 }
 
+// 測試用：記下對外動作的先後。正式版是空函式。
+#[cfg(test)]
+thread_local!(static ORDER: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) });
+fn noted(_event: &'static str) {
+    #[cfg(test)]
+    ORDER.with(|order| order.borrow_mut().push(_event));
+}
+
 /// 上一拍的回聲還沒回來。回聲是跟著重畫訊息送的 WM_NULL：PZ 處理到它＝PZ 還在抽訊息。它是 sent 訊息，
 /// 會比同一拍 Post 的重畫先被處理，所以不代表「這一拍畫完了」，只用來在 PZ 卡住時不繼續堆訊息。
 static ECHO_PENDING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -802,6 +811,7 @@ struct Guard {
     live: Option<(HWND, u32)>,       // 這一輪可以畫組字的 PZ 視窗與它的執行緒；每輪重算
     preedit_on: Option<(HWND, u32)>, // 最近一次畫組字的對象：不再 live 時對它收尾
     echo_at: Option<Instant>,
+    announce: Option<PathBuf>,       // --state-dir 那一份：第一輪結束時宣告一次就緒（先開工具再開遊戲的驅動要等它）
 }
 
 impl Guard {
@@ -823,6 +833,7 @@ impl Guard {
             live: None,
             preedit_on: None,
             echo_at: None,
+            announce: None,
         };
         guard.rescan_layouts();
         guard
@@ -889,12 +900,25 @@ impl Guard {
         signal
     }
 
+    /// 就緒宣告不等配對（還沒開遊戲也寫），寫成功一次就停：未配對絕不續寫。第一輪 PZ 已開卻沒配對成功
+    /// （WMI 失敗、MOD 正在重寫旗標）時也照寫，因為分不出「還沒開遊戲」，不能死等。
     fn heartbeat(&mut self) {
-        let Some(session) = &self.session else { return };
+        let Some(session) = &self.session else {
+            if let Some(dir) = &self.announce
+                && signals::heartbeat(dir).is_ok()
+            {
+                self.announce = None;
+                noted("heartbeat");
+            }
+            return;
+        };
+        self.announce = None; // 配對後由下面照常寫
         let now = Instant::now();
         if now >= self.next_heartbeat {
             // Java 恰好開著檔案時 rename 可能失敗，短暫退避後補送。
-            self.next_heartbeat = now + if signals::heartbeat(&session.dir).is_ok() { HEARTBEAT_EVERY } else { TICK * 2 };
+            let ok = signals::heartbeat(&session.dir).is_ok();
+            self.next_heartbeat = now + if ok { HEARTBEAT_EVERY } else { TICK * 2 };
+            if ok { noted("heartbeat"); }
         }
     }
 
@@ -947,6 +971,10 @@ impl Guard {
         let status = self.switch_tick(paused, restore);
         self.live = self.live.filter(|_| show_composition);
         self.preedit_tick();
+        // 心跳放最後（E18）：啟動或重新配對後 PZ 在前景的那一輪，欠它的「組字結束」要比心跳先送出。
+        // 「結束」是 Post 的，PZ 取訊息時 posted 先於鍵盤輸入，所以看到心跳才送的鍵一定排在它後面。
+        // PZ 那一輪不在前景就等之後第一次在前景時才送（只在 PZ 前景時動作的規則），心跳不等它。
+        self.heartbeat();
         status
     }
 
@@ -980,6 +1008,7 @@ impl Guard {
             // 高頻的三個訊息用 Post：PZ 卡住時不會把我們一起卡住
             if beat.end {
                 let _ = PostMessageW(Some(ime), WM_IME_ENDCOMPOSITION, WPARAM(0), LPARAM(0));
+                noted("end");
             }
             if let Some((x, y)) = beat.pos {
                 // 位置要帶結構指標，只能 Send（系統代為跨程序搬資料）；限時，PZ 沒回應就下一拍再送
@@ -1007,7 +1036,6 @@ impl Guard {
 
     /// 切換輸入法的那一半：行為與加入組字顯示之前完全相同，只多設一個 `live`。
     fn switch_tick(&mut self, paused: bool, restore: bool) -> Status {
-        self.heartbeat();
         if paused {
             self.disown();
             return Status::Paused;
@@ -1275,13 +1303,12 @@ fn main() -> std::process::ExitCode {
         .expect("tray icon");
 
     let mut guard = Guard::new();
+    guard.announce = own_instance.then(|| state_dir.clone());
     let mut games = game::Games::default();
     first_run_notice(&state_dir, s);
     if guard.safe.is_none() {
         no_safe_layout_notice(s);
     }
-    // 舊隔離驅動須先看到一次就緒訊號才會啟動遊戲。未配對絕不續寫。
-    if own_instance { let _ = signals::heartbeat(&state_dir); }
     let (update_tx, update_rx) = mpsc::channel();
     let mut last_update_check: Option<Instant> = None;
     loop {

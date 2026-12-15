@@ -140,3 +140,61 @@ fn invalid_or_stale_evidence_cannot_select_a_root_or_steal_a_locked_one() {
     drop(lock);
     assert!(open().is_some());
 }
+
+fn order() -> Vec<&'static str> {
+    ORDER.with(|order| std::mem::take(&mut *order.borrow_mut()))
+}
+
+/// E18（9950X3D 2026-12-15，42.23.0）：畫組字中的工具被強制結束，留下「組字開始」；換上 --state-dir 的新工具、
+/// 等到它的心跳就打字，第一個鍵叫出一塊舊組字視窗，28 ms 出現、89 ms 才被新工具第一輪的「結束」收掉。
+/// 舊寫法在啟動時、第一次配對與看 PZ 之前就寫了心跳；同一輪內也是先寫心跳才送「結束」。
+#[test]
+fn ready_heartbeat_comes_after_the_startup_end_was_posted_to_pz() {
+    use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DestroyWindow, WINDOW_EX_STYLE, WS_POPUP};
+    let temp = Cache::new("ready");
+    let cache = &temp.0;
+    let dir = cache.join(PRIVATE);
+    fs::create_dir_all(&dir).unwrap();
+    // 代替 PZ：本執行緒的隱藏視窗（不搶前景），它的預設輸入法視窗收「結束」
+    let pz = unsafe { CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!(""), WS_POPUP, 0, 0, 1, 1, None, None, None, None) }.unwrap();
+    let ime = unsafe { ImmGetDefaultIMEWnd(pz) };
+    assert!(!ime.0.is_null(), "測試前提：執行緒有預設輸入法視窗");
+    let game = game::Game { hwnd: pz, ..game(1) };
+    let t = game.start + Duration::from_secs(2);
+    write(cache, "version.txt", "42.23.0 bda9fe80f6", t);
+    write(&dir, "state.txt", "1", t);
+    write(&dir, "exiting.txt", "0", t);
+    order();
+    let mut g = Guard::new();
+    g.announce = Some(dir.clone());
+    g.pair(Some(game), cache, &dir, true);
+    assert!(g.session.is_some());
+    assert!(!dir.join("heartbeat.txt").exists(), "配對了也還沒看過 PZ：不能宣告");
+    g.preedit_on = Some((pz, unsafe { GetWindowThreadProcessId(pz, None) })); // 這一輪看到 PZ 在前景（switch_tick 設的）
+    g.tick(false, true, false); // 開關關著：只送啟動那一次「結束」
+    assert_eq!(order(), ["end", "heartbeat"], "「結束」要比心跳先送出");
+    assert!(dir.join("heartbeat.txt").exists());
+    let mut msg = MSG::default();
+    let ended = unsafe { PeekMessageW(&mut msg, Some(ime), WM_IME_ENDCOMPOSITION, WM_IME_ENDCOMPOSITION, PM_REMOVE) };
+    assert!(ended.as_bool(), "「結束」確實排進 PZ 輸入法視窗的佇列");
+    drop(g);
+    unsafe { DestroyWindow(pz).unwrap() };
+}
+
+#[test]
+fn without_a_game_ready_is_announced_once_and_never_kept_alive() {
+    // 先開工具、等就緒再開遊戲：第一輪就宣告，不等配對；之後未配對不續寫
+    let temp = Cache::new("nogame");
+    let dir = temp.0.join(PRIVATE);
+    fs::create_dir_all(&dir).unwrap();
+    let beat = dir.join("heartbeat.txt");
+    order();
+    let mut g = Guard::new();
+    g.announce = Some(dir.clone());
+    g.tick(false, true, true);
+    assert!(beat.exists());
+    assert_eq!(order(), ["heartbeat"]);
+    fs::remove_file(&beat).unwrap();
+    g.tick(false, true, true);
+    assert!(!beat.exists(), "未配對絕不續寫");
+}

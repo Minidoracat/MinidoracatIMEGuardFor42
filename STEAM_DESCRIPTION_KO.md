@@ -46,6 +46,7 @@
 
 [h2]🔗 Minidoracat 모드 모음[/h2]
 모든 모드는 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 전체 컬렉션[/url]에 모아 두었습니다. 필요한 것만 골라 구독하세요.
+제작자 서버: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Minidoracat B42 PVE 서버 모드 모음[/url] (대만에서 운영, PVE 전용).
 
 [h2]💬 버그 제보·교류[/h2]
 [list]
