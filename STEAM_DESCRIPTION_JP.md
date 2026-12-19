@@ -9,7 +9,7 @@
 [h2]📦 必要なもの[/h2]
 [list]
 [*] [b]この MOD[/b]：シングル・マルチ両対応です。マルチではサーバー側で有効にする必要があります。
-[*] [b]連携ツール pz-ime-guard[/b]：GitHub Releases からダウンロードします。Windows 専用です。42.23 ではツールも更新してください。ワークショップで更新されるのは MOD だけです。
+[*] [b]連携ツール pz-ime-guard[/b]：下の「使い方」にある 1 行のコマンドでインストールします。Windows 専用です。42.23 ではツールも更新してください。ワークショップで更新されるのは MOD だけです。
 [*] [b]対応バージョン：[/b]Build 42.23.0+
 [*] [b]途中追加・削除：[/b]どちらも可能
 [*] [b]対応言語：[/b]繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の問題はお知らせください）
@@ -18,10 +18,12 @@
 [h2]🚀 使い方[/h2]
 [olist]
 [*] この MOD をサブスクライブして有効にします。
-[*] [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] から pz-ime-guard をダウンロードして実行します。
-[*] 初回は SmartScreen が出るので「詳細情報 → 実行」を選びます。
+[*] PowerShell を開き（通常のウィンドウで OK、管理者は不要）、次の 1 行を貼り付けて Enter を押し、メニューで [1] を選ぶとインストールして起動します。
+[code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
 [*] タスクトレイにキーキャップのアイコンが出たら、ゲームを起動します。
 [/olist]
+🔁 [b]更新・サインイン時の自動実行の切り替え・アンインストール：[/b]同じ 1 行をもう一度貼り付けます。
+📥 [b]コマンドを使いたくない場合：[/b][url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] から pz-ime-guard をダウンロードして実行します。初回は SmartScreen が出るので「詳細情報 → 実行」を選びます。
 🎬 [b]紹介動画：[/b][url=https://youtu.be/p3kqWRNGraE]https://youtu.be/p3kqWRNGraE[/url]
 
 [h2]✨ 主な機能[/h2]

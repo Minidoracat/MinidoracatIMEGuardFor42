@@ -9,11 +9,11 @@ MOD 本體（Steam Workshop）：
 https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [olist]
 [*] [b]啟用 MOD[/b]：訂閱並啟用本 MOD。多人時伺服器必須把本 MOD 列進 mod 清單。
-[*] [b]下載工具[/b]：到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載 [b]pz-ime-guard-版本號.exe[/b]，執行。沒有安裝程式，放在哪個資料夾都可以。
-[*] [b]SmartScreen 提示[/b]：第一次會跳「Windows 已保護您的電腦」（未簽章的正常提示）。點「其他資訊 → 仍要執行」，或先對 exe 右鍵 → 內容 → 勾「解除封鎖」。
+[*] [b]安裝工具[/b]：從「開始」開啟 [b]PowerShell[/b]（一般視窗，不要用系統管理員），貼上下面這一行按 Enter，選單選 [b][1][/b]。它會下載最新版、驗證 SHA-256、裝到 %LOCALAPPDATA%\Programs\pz-ime-guard 並啟動；第一次安裝會問要不要登入 Windows 時自動啟動。之後要更新、開關自動啟動或解除安裝，再貼同一行。
+[code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
+[*] [b]不想用指令[/b]：到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載 [b]pz-ime-guard-版本號.exe[/b] 執行，放在哪個資料夾都可以。第一次會跳「Windows 已保護您的電腦」（未簽章的正常提示）：點「其他資訊 → 仍要執行」，或先對 exe 右鍵 → 內容 → 勾「解除封鎖」。
 [*] [b]開遊戲[/b]：確認系統匣出現鍵帽圖示後開遊戲。需要遊戲 42.23.0 以上；42.23 請同時更新 MOD 和工具，Workshop 不會自動更新工具。
 [/olist]
-{{img:01-smartscreen-zh.jpg}}
 [b]介紹影片[/b]：[url=https://youtu.be/RGuE1GUEs9I]https://youtu.be/RGuE1GUEs9I[/url]（輸入法吃掉移動鍵 → 開守衛就能跑 → 搜尋與聊天打中文 → 切出遊戲還原輸入法）
 === 🧰 為什麼需要它
 [list]
@@ -161,26 +161,28 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [/list]
 [h3]中國大陸打不開 GitHub，下載不了工具？[/h3]
 [list]
-[*] 先用 [url=https://steampp.net/]Watt Toolkit[/url]（免費、開源）：左側「网络加速」勾選「GitHub」，按「启动加速」，再打開 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載。
-[*] 工具提示有新版時開的也是 GitHub 下載頁，一樣先開加速。
+[*] 改用鏡像，一樣在 PowerShell 貼上這一行：[code]irm https://imeguard.minidoracat.com/install.ps1 | iex[/code]
+[*] 鏡像網址也打不開時換備用地址：[code]irm https://minidoracat-imeguard.pages.dev/install.ps1 | iex[/code]
+[*] 工具提示有新版時：簡體中文介面的新版工具會開鏡像的下載頁；舊版開的是 GitHub，請改用上面的指令更新。
+[*] 想手動下載的話，先用 [url=https://steampp.net/]Watt Toolkit[/url]（免費、開源）：左側「网络加速」勾選「GitHub」，按「启动加速」，再打開 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載。
 [/list]
 [h3]怎麼更新工具？[/h3]
 [list]
-[*] 下載新版直接執行即可：舊版還開著也沒關係，新版會請舊版退出後接手，自動啟動也會改成啟動新版。
-[*] 很舊的版本無法自動接手，會提示你先從系統匣結束舊版。
-[*] 舊版 exe 可以自行刪除。
+[*] [b]用指令安裝的[/b]：再貼一次同一行選 [1]。它會先下載新版並驗證，再請執行中的舊版結束後換上新版。
+[*] [b]手動下載的[/b]：下載新版直接執行即可：舊版還開著也沒關係，新版會請舊版退出後接手，自動啟動也會改成啟動新版。很舊的版本無法自動接手，會提示你先從系統匣結束舊版。舊版 exe 可以自行刪除。
 [/list]
 [h3]SmartScreen 擋下來／會不會有毒？[/h3]
 [list]
-[*] 未簽章 exe 的正常提示，放行方式見「快速上手」第 3 步。
+[*] 未簽章 exe 的正常提示，只有手動下載的 exe 會遇到；放行方式見「快速上手」第 3 步。
 [*] 建置與掃描方式見「安全與隱私」。
 [/list]
+{{img:01-smartscreen-zh.jpg}}
 [h3]進遊戲時左上角出現「沒有偵測到配套工具」？[/h3]
 [list]
 [*] 只有用中文、日文或韓文輸入法打字才需要工具；用不到的話，勾「不再提醒」或按「知道了」就不會再出現（之後可到「選項 > 模組」重新打開）。
-[*] MOD 沒收到這一局的工具持續回應。42.23 即使舊工具還在執行，也需要從 GitHub Releases 下載新版。
+[*] MOD 沒收到這一局的工具持續回應。42.23 即使舊工具還在執行，也需要更新工具（見「快速上手」）。
 [*] 若工具一直顯示等待，請確認遊戲是 42.23.0 以上（新工具不守 42.22）、已啟用 MOD，且兩者都以一般使用者身分執行。另有無法辨識的遊戲視窗時，先關閉所有遊戲再重開一份。
-[*] 確認系統匣有鍵帽圖示（可能在「^」隱藏區），沒有就執行 exe。
+[*] 確認系統匣有鍵帽圖示（可能在「^」隱藏區）。沒有的話，再貼一次安裝指令選 [1]，或執行手動下載的 exe。
 [/list]
 [h3]圖示是紅燈？[/h3]
 [list]
@@ -194,7 +196,8 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [*] 伺服器端本身不執行任何東西、不影響存檔；工具只在你自己的電腦上執行。
 [/list]
 [h3]怎麼移除？[/h3]
-工具沒有安裝程式。
+[b]用指令安裝的[/b]：再貼一次同一行，選 [3] 解除安裝。它會結束工具，刪掉安裝資料夾和自動啟動捷徑；設定保留，畫面會印出設定的位置，不再使用可自行刪除。MOD 在 Workshop 取消訂閱即可。
+[b]手動下載的[/b]：
 [olist]
 [*] [b]自動啟動[/b]：若曾勾「登入 Windows 時自動啟動」，先取消勾選再結束工具；已經刪掉 exe 的話，在檔案總管網址列輸入 [b]shell:startup[/b]，刪掉裡面的 pz-ime-guard 捷徑。
 [*] [b]刪檔[/b]：刪掉 exe。不再使用時，可一併刪除 Zomboid 下的 Lua\MinidoracatIMEGuard（含設定）和 mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard。升降版本不必刪檔或搬檔。

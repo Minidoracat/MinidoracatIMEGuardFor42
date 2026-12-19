@@ -9,8 +9,9 @@ The mod on Steam Workshop:
 https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [olist]
 [*] [b]Enable the mod[/b]: subscribe to and enable this mod (in multiplayer the server must list it).
-[*] [b]Get the tool[/b]: download [b]pz-ime-guard-<version>.exe[/b] from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it (no installer, any folder).
-[*] [b]SmartScreen[/b]: first launch shows "Windows protected your PC" (normal for an unsigned exe). Click "More info → Run anyway", or first tick "Unblock" in the exe's Properties.
+[*] [b]Install the tool[/b]: open [b]PowerShell[/b] from Start (a normal window, not as administrator), paste the line below, press Enter and choose [b][1][/b]. It downloads the latest version, verifies its SHA-256, installs it to %LOCALAPPDATA%\Programs\pz-ime-guard and starts it; the first install asks whether to start it when you sign in to Windows. Paste the same line again later to update, turn that on or off, or uninstall.
+[code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
+[*] [b]Prefer not to run a command[/b]: download [b]pz-ime-guard-<version>.exe[/b] from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it from any folder. First launch shows "Windows protected your PC" (normal for an unsigned exe): click "More info → Run anyway", or first tick "Unblock" in the exe's Properties.
 [*] [b]Play[/b]: start the game when the keycap appears in the tray. Requires game 42.23.0 or later. For 42.23, update both the mod and the tool. Workshop updates do not update the tool.
 [/olist]
 [b]Intro video[/b]: [url=https://youtu.be/bgYNjQxmhco]https://youtu.be/bgYNjQxmhco[/url] (the IME eats WASD → turn on the guard and run → type in search and chat → your desktop IME comes back when you leave)
@@ -158,9 +159,8 @@ When you confirm quitting to desktop from the game's menus (main menu, in-game q
 [/list]
 [h3]How do I update the tool?[/h3]
 [list]
-[*] Run the new exe: it asks a running old copy to exit and takes over, and autostart follows the new version.
-[*] Very old versions cannot be taken over; quit them from the tray first.
-[*] Delete old exe files freely.
+[*] [b]Installed with the command[/b]: paste the same line again and choose [1]. It downloads and verifies the new version first, then asks the running copy to quit and swaps it in.
+[*] [b]Downloaded by hand[/b]: run the new exe. It asks a running old copy to exit and takes over, and autostart follows the new version. Very old versions cannot be taken over; quit them from the tray first. Delete old exe files freely.
 [/list]
 [h3]SmartScreen blocks it / is it safe?[/h3]
 [list]
@@ -170,9 +170,9 @@ When you confirm quitting to desktop from the game's menus (main menu, in-game q
 [h3]"Companion tool not detected" card in the top-left corner?[/h3]
 [list]
 [*] You only need the tool to type with a Chinese, Japanese or Korean IME. If you don't, tick "Don't remind me again" or press "Got it" and it won't come back (turn it on again under Options > Mods).
-[*] The mod did not receive regular replies for this game. For 42.23, download the updated tool from GitHub Releases even if an older copy is running.
+[*] The mod did not receive regular replies for this game. For 42.23, update the tool (see Quick start) even if an older copy is running.
 [*] If it keeps waiting, make sure the game is 42.23.0 or later (the new tool does not guard 42.22), the mod is enabled and both programs run as a regular user. If another game window cannot be identified, close all copies of the game and restart just one.
-[*] No keycap icon in the tray (check the ^ overflow)? Run the exe.
+[*] No keycap icon in the tray (check the ^ overflow)? Paste the install command again and choose [1], or run the exe you downloaded.
 [/list]
 [h3]The icon lamp is red?[/h3]
 [list]
@@ -186,7 +186,8 @@ When you confirm quitting to desktop from the game's menus (main menu, in-game q
 [*] Nothing runs server-side, saves are untouched; the tool runs only on your PC.
 [/list]
 [h3]How do I uninstall?[/h3]
-No installer.
+[b]Installed with the command[/b]: paste the same line again and choose [3]. It quits the tool and deletes the install folder and the sign-in shortcut; your settings stay, and it prints where they are in case you want to delete them. Unsubscribe from the mod on the Workshop.
+[b]Downloaded by hand[/b]:
 [olist]
 [*] [b]Autostart[/b]: if it is ticked, untick it before quitting the tool; if the exe is already gone, type [b]shell:startup[/b] in the File Explorer address bar and delete the pz-ime-guard shortcut.
 [*] [b]Files[/b]: delete the exe. If uninstalling permanently, you can also remove Lua\MinidoracatIMEGuard (including settings) and mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard under Zomboid. Do not move or delete files when changing versions.

@@ -25,6 +25,7 @@ use windows::{
     },
 };
 
+// 檔名、參數、描述三項根目錄 install.ps1 也照寫一份（安裝選單的「登入時自動啟動」）：改一邊要改另一邊
 /// 固定 ASCII 檔名，不隨介面語言變；使用者要手動解除就是去 `shell:startup` 刪掉它。
 const LINK_NAME: &str = "pz-ime-guard.lnk";
 /// 捷徑帶的參數：登入副本撞到已在跑的那份時可以安靜退出。

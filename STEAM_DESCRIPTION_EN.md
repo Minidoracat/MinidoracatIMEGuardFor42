@@ -9,7 +9,7 @@ It keeps PZ on an English keyboard while you play and switches back to your own 
 [h2]📦 Requirements[/h2]
 [list]
 [*] [b]This mod[/b]: singleplayer and multiplayer; in multiplayer the server must enable it.
-[*] [b]Companion tool pz-ime-guard[/b]: download from GitHub Releases. Windows only. For 42.23, update the tool too. Workshop updates only the mod.
+[*] [b]Companion tool pz-ime-guard[/b]: install it with the one-line command under Quick start. Windows only. For 42.23, update the tool too. Workshop updates only the mod.
 [*] [b]Game version:[/b] Build 42.23.0+
 [*] [b]Add/remove mid-save:[/b] safe either way
 [*] [b]Languages:[/b] 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
@@ -18,10 +18,12 @@ It keeps PZ on an English keyboard while you play and switches back to your own 
 [h2]🚀 Quick start[/h2]
 [olist]
 [*] Subscribe to and enable this mod.
-[*] Download pz-ime-guard from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it.
-[*] On first launch SmartScreen appears: click "More info → Run anyway".
+[*] Open PowerShell (a normal window, no administrator needed), paste this line, press Enter and choose [1] to install and start the tool.
+[code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
 [*] Once the keycap icon shows up in the system tray, start the game.
 [/olist]
+🔁 [b]Update, start at sign-in, uninstall:[/b] paste the same line again.
+📥 [b]Prefer not to run a command:[/b] download pz-ime-guard from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it. On first launch SmartScreen appears: click "More info → Run anyway".
 🎬 [b]Intro video:[/b] [url=https://youtu.be/bgYNjQxmhco]https://youtu.be/bgYNjQxmhco[/url]
 
 [h2]✨ Features[/h2]

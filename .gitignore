@@ -30,6 +30,8 @@ vineflower-*.jar
 
 # Python
 __pycache__/
+# wrangler pages deploy 在 repo 根留下的帳號快取（鏡像部署，見 mirror/_worker.js）
+.wrangler/
 *.pyc
 .pytest_cache/
 .ruff_cache/

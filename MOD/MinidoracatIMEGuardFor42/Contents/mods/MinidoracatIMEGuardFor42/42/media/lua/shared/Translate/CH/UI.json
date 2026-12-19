@@ -1,7 +1,7 @@
 {
   "UI_MinidoracatIMEGuard_Title": "輸入法守衛",
   "UI_MinidoracatIMEGuard_NoticeHead": "沒有偵測到配套工具 pz-ime-guard。",
-  "UI_MinidoracatIMEGuard_NoticeBody": "只有用中文、日文或韓文輸入法打字才需要它：\n請從工作坊頁面的 GitHub 連結下載或更新後執行。\n用不到可以忽略。",
+  "UI_MinidoracatIMEGuard_NoticeBody": "只有用中文、日文或韓文輸入法打字才需要它：\n請照工作坊頁面的說明安裝或更新。\n用不到可以忽略。",
   "UI_MinidoracatIMEGuard_NoticeNever": "不再提醒",
   "UI_MinidoracatIMEGuard_NoticeOK": "知道了",
   "UI_MinidoracatIMEGuard_NoticeHint": "之後可到「%1 > %2」重新開啟提醒。",

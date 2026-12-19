@@ -1,7 +1,7 @@
 {
   "UI_MinidoracatIMEGuard_Title": "IME Guard",
   "UI_MinidoracatIMEGuard_NoticeHead": "Nie wykryto narzędzia pz-ime-guard.",
-  "UI_MinidoracatIMEGuard_NoticeBody": "Potrzebne tylko, jeśli piszesz z chińskim,\njapońskim lub koreańskim IME: pobierz je lub\nzaktualizuj z linku GitHub na stronie Warsztatu\ni uruchom. Jeśli nie używasz IME, zignoruj to.",
+  "UI_MinidoracatIMEGuard_NoticeBody": "Potrzebne tylko, jeśli piszesz z chińskim,\njapońskim lub koreańskim IME: zainstaluj je\nlub zaktualizuj według instrukcji na stronie\nWarsztatu. Jeśli nie używasz IME, zignoruj to.",
   "UI_MinidoracatIMEGuard_NoticeNever": "Nie przypominaj więcej",
   "UI_MinidoracatIMEGuard_NoticeOK": "Rozumiem",
   "UI_MinidoracatIMEGuard_NoticeHint": "Możesz to ponownie włączyć w %1 > %2.",

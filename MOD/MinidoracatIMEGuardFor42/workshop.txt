@@ -12,7 +12,7 @@ description=
 description=[h2]📦 Requirements[/h2]
 description=[list]
 description=[*] [b]This mod[/b]: singleplayer and multiplayer; in multiplayer the server must enable it.
-description=[*] [b]Companion tool pz-ime-guard[/b]: download from GitHub Releases. Windows only. For 42.23, update the tool too. Workshop updates only the mod.
+description=[*] [b]Companion tool pz-ime-guard[/b]: install it with the one-line command under Quick start. Windows only. For 42.23, update the tool too. Workshop updates only the mod.
 description=[*] [b]Game version:[/b] Build 42.23.0+
 description=[*] [b]Add/remove mid-save:[/b] safe either way
 description=[*] [b]Languages:[/b] 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
@@ -21,10 +21,12 @@ description=
 description=[h2]🚀 Quick start[/h2]
 description=[olist]
 description=[*] Subscribe to and enable this mod.
-description=[*] Download pz-ime-guard from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it.
-description=[*] On first launch SmartScreen appears: click "More info → Run anyway".
+description=[*] Open PowerShell (a normal window, no administrator needed), paste this line, press Enter and choose [1] to install and start the tool.
+description=[code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
 description=[*] Once the keycap icon shows up in the system tray, start the game.
 description=[/olist]
+description=🔁 [b]Update, start at sign-in, uninstall:[/b] paste the same line again.
+description=📥 [b]Prefer not to run a command:[/b] download pz-ime-guard from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it. On first launch SmartScreen appears: click "More info → Run anyway".
 description=🎬 [b]Intro video:[/b] [url=https://youtu.be/bgYNjQxmhco]https://youtu.be/bgYNjQxmhco[/url]
 description=
 description=[h2]✨ Features[/h2]

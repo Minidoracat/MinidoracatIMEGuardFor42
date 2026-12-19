@@ -1,7 +1,7 @@
 {
   "UI_MinidoracatIMEGuard_Title": "IME Guard",
   "UI_MinidoracatIMEGuard_NoticeHead": "Begleittool pz-ime-guard nicht erkannt.",
-  "UI_MinidoracatIMEGuard_NoticeBody": "Nur nötig, wenn du mit einer chinesischen,\njapanischen oder koreanischen IME tippst: Lade\nes über den GitHub-Link auf der Workshop-Seite\nherunter oder aktualisiere es und starte es.\nSonst kannst du das ignorieren.",
+  "UI_MinidoracatIMEGuard_NoticeBody": "Nur nötig, wenn du mit einer chinesischen,\njapanischen oder koreanischen IME tippst:\nInstalliere oder aktualisiere es nach der\nAnleitung auf der Workshop-Seite.\nSonst kannst du das ignorieren.",
   "UI_MinidoracatIMEGuard_NoticeNever": "Nicht mehr erinnern",
   "UI_MinidoracatIMEGuard_NoticeOK": "Verstanden",
   "UI_MinidoracatIMEGuard_NoticeHint": "Unter %1 > %2 kannst du das wieder einschalten.",

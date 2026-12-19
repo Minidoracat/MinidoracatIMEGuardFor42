@@ -1,0 +1,91 @@
+# 每 30 分鐘檢查中國鏡像（mirror/_worker.js，Cloudflare Pages 專案 minidoracat-imeguard）的兩個網址：
+# 最新版 tag 要和 GitHub 一致、安裝腳本完整且換上了自己的網域、最新 exe 拿得到。
+# 隔一分鐘重查仍有問題才開 mirror-down issue（已開著就不重複開），恢復後自動關。workflow 本身不因鏡像壞掉而失敗。
+# GitHub 會停用 60 天沒有 repo 活動的排程 workflow：停用時到 Actions 頁重新啟用。
+name: mirror-watch
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      mirrors:
+        description: "要檢查的網址（空白分隔，留空＝兩個正式網址）；試射開 issue 用 https://example.invalid"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mirror-watch
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check mirrors and open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          INPUT_MIRRORS: ${{ inputs.mirrors }}
+        run: |
+          set -u +e  # 檢查本身的失敗只記成問題；gh 的失敗各自 exit 1，免得重複開 issue
+          GITHUB_REPO_URL="https://github.com/$GH_REPO"
+          MIRRORS="${INPUT_MIRRORS:-https://imeguard.minidoracat.com https://minidoracat-imeguard.pages.dev}"
+          curl() { command curl -A "minidoracat-imeguard-mirror-watch/1" "$@"; }  # Cloudflare 會擋部分預設 User-Agent
+          TAG_RE='/releases/tag/(v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}-([0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}))$'
+
+          latest_tag() {  # 不跟轉址，從 Location 讀 tag；GitHub 給完整網址，鏡像給相對網址
+            local loc
+            loc=$(curl -sSI --max-time 20 "$1/releases/latest" | tr -d '\r' | sed -n 's/^[Ll]ocation: *//p')
+            [[ $loc =~ $TAG_RE ]] && echo "${BASH_REMATCH[1]}"
+          }
+
+          check() {  # 每個問題印一行；正常時不印
+            local base=$1 tag ver script code
+            tag=$(latest_tag "$base")
+            if [ -z "$tag" ]; then echo "$base/releases/latest 沒有轉到 /releases/tag/<tag>"; return; fi
+            if [ -n "$GH_TAG" ] && [ "$tag" != "$GH_TAG" ]; then echo "$base 的最新版是 $tag，GitHub 是 $GH_TAG"; fi
+            script=$(curl -fsS --max-time 20 "$base/install.ps1") || { echo "$base/install.ps1 下載失敗"; script=""; }
+            if [ -n "$script" ]; then
+              [ "$(printf '%s\n' "$script" | tail -n 1)" = "# MinidoracatIMEGuardFor42 install.ps1 EOF" ] || echo "$base/install.ps1 不完整（最後一行不是檔尾標記）"
+              printf '%s\n' "$script" | grep -qxF "\$Mirror = \"$base\"" || echo "$base/install.ps1 的 \$Mirror 沒換成 $base"
+            fi
+            ver=${tag#*-}
+            code=$(curl -sSI --max-time 30 "$base/releases/download/$tag/pz-ime-guard-$ver.exe" | tr -d '\r' | awk 'NR==1 {print $2}')
+            [ "$code" = "200" ] || echo "$base/releases/download/$tag/pz-ime-guard-$ver.exe 回 ${code:-無回應}"
+          }
+
+          check_all() {
+            GH_TAG=$(latest_tag "$GITHUB_REPO_URL")  # GitHub 本身查不到時只略過比對
+            for base in $MIRRORS; do check "$base"; done
+          }
+
+          problems=$(check_all)
+          if [ -n "$problems" ]; then
+            echo "first pass:"; echo "$problems"
+            sleep 60
+            problems=$(check_all)
+          fi
+
+          # 用 REST 列 issue：gh issue list --label 走搜尋索引，剛開的 issue 可能查不到而重複開；label 還不存在時回空
+          open=$(gh api "repos/$GH_REPO/issues?labels=mirror-down&state=open&per_page=1" --jq '.[0].number // empty') || exit 1
+          if [ -n "$problems" ]; then
+            echo "still failing:"; echo "$problems"
+            if [ -z "$open" ]; then
+              gh label create mirror-down --color B60205 --description "中國鏡像打不開（mirror-watch 自動開關）" --force || exit 1
+              printf '%s\n\n%s\n\n%s\n' \
+                "mirror-watch 隔一分鐘查了兩次，中國鏡像仍有問題：" \
+                "$(printf '%s\n' "$problems" | sed 's/^/- /')" \
+                "檢查紀錄：$RUN_URL。部署方式見 README「開發」節；恢復後這個 issue 會自動關閉。" > body.md
+              gh issue create --title "中國鏡像打不開" --label mirror-down --body-file body.md || exit 1
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "鏡像已恢復正常：$RUN_URL" || exit 1
+          else
+            echo "all mirrors ok"
+          fi

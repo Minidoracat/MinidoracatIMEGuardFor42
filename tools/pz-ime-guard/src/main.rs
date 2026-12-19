@@ -217,6 +217,8 @@ struct Strings {
     menu_show_composition: &'static str,
     startup_failed: &'static str,
     update_available: &'static str,
+    /// 「有新版」按「是」開的下載頁
+    release_page: &'static str,
     notice: &'static str,
 }
 
@@ -240,6 +242,7 @@ const EN: Strings = Strings {
 
 Open the download page?",
     menu_quit: "Quit",
+    release_page: RELEASES_PAGE,
     notice: "pz-ime-guard is now running in the system tray (it may be hidden under the ^ arrow).\n\
              The lamp on the keycap icon: green = English layout, orange = typing (your IME restored), grey = waiting for Project Zomboid.\n\
              Right-click the icon to pause or quit. This notice is shown only once.",
@@ -270,6 +273,7 @@ const TW: Strings = Strings {
 
 要開啟下載頁嗎？",
     menu_quit: "結束",
+    release_page: RELEASES_PAGE,
     notice: "pz-ime-guard 已在系統匣運作（可能收在 ^ 隱藏區）。\n\
              鍵帽圖示上的小燈：綠＝英文鍵盤、橘＝打字中已切回你的輸入法、灰＝等待 Project Zomboid。\n\
              右鍵圖示可暫停或結束。此訊息只顯示一次。",
@@ -300,6 +304,7 @@ const CN: Strings = Strings {
 
 要打开下载页吗？",
     menu_quit: "退出",
+    release_page: MIRROR_PAGE,
     notice: "pz-ime-guard 已在系统托盘运行（可能收在 ^ 隐藏区）。\n\
              键帽图标上的小灯：绿＝英文键盘、橙＝打字中已切回你的输入法、灰＝等待 Project Zomboid。\n\
              右键图标可暂停或退出。此消息只显示一次。",
@@ -330,6 +335,7 @@ const JP: Strings = Strings {
 
 ダウンロードページを開きますか？",
     menu_quit: "終了",
+    release_page: RELEASES_PAGE,
     notice: "pz-ime-guard はタスクトレイで動作中です（^ の中に隠れている場合があります）。\n\
              キーキャップアイコンのランプ：緑＝英語配列、橙＝入力中（IME 復帰済み）、灰＝Project Zomboid を待機中。\n\
              アイコンを右クリックで一時停止・終了。この案内は初回のみ表示されます。",
@@ -361,6 +367,7 @@ const KO: Strings = Strings {
 
 다운로드 페이지를 열까요?",
     menu_quit: "종료",
+    release_page: RELEASES_PAGE,
     notice: "pz-ime-guard가 시스템 트레이에서 실행 중입니다(^ 안에 숨겨져 있을 수 있음).\n\
              키캡 아이콘의 램프: 초록＝영어 배열, 주황＝입력 중(IME 복원됨), 회색＝Project Zomboid 대기 중.\n\
              아이콘을 우클릭하면 일시 정지／종료할 수 있습니다. 이 안내는 처음 한 번만 표시됩니다.",
@@ -1153,6 +1160,9 @@ fn pump_messages() {
 
 const RELEASES_API: &str = "https://api.github.com/repos/Minidoracat/MinidoracatIMEGuardFor42/releases/latest";
 const RELEASES_PAGE: &str = "https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest";
+/// 簡中介面開中國鏡像的下載頁（mirror/_worker.js；中國大陸常打不開 github.com）。寫進已發出去的 exe，
+/// 所以用日後能改指向的自訂網域，不用綁死專案名的 pages.dev
+const MIRROR_PAGE: &str = "https://imeguard.minidoracat.com/releases/latest";
 const UPDATE_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// settings.txt 每行 `key=0|1`；缺檔／缺行＝開。存檔時整檔重寫（只有三個 key）。
@@ -1193,6 +1203,7 @@ fn is_newer(candidate: &str, current: &str) -> bool {
     parse(candidate) > parse(current)
 }
 
+// 這個事件名與下面的 mutex 名，根目錄 install.ps1（$Named）也用來請工具結束、判斷工具在不在跑：改名要兩邊一起改
 const QUIT_EVENT: windows::core::PCWSTR = w!("Local\\pz-ime-guard-quit");
 
 /// 單一實例：named mutex 由 OS 在程序結束時釋放。搶到就故意不關 handle；已有別份在跑就關掉自己的，免得拖住它釋放。
@@ -1350,7 +1361,7 @@ fn main() -> std::process::ExitCode {
             let text = s.update_available.replace("{tag}", &tag).replace("{current}", env!("CARGO_PKG_VERSION"));
             let answer = unsafe { MessageBoxW(None, &HSTRING::from(text), w!("pz-ime-guard"), MB_YESNO | MB_ICONINFORMATION) };
             if answer == IDYES {
-                unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(RELEASES_PAGE), None, None, SW_SHOWNORMAL) };
+                unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(s.release_page), None, None, SW_SHOWNORMAL) };
             }
         }
         guard.pair(games.find(&cache), &cache, &state_dir, own_instance);
