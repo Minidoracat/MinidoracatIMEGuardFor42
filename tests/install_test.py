@@ -247,6 +247,11 @@ def check_install(shell: str) -> None:
             assert out.returncode != 0 and "still running" in out.stdout + out.stderr, mode
             assert time.monotonic() - t0 >= at_least, mode
             assert box.exe.read_bytes() == OLD and not box.started() and tool.poll() is None, mode
+            if mode == "ignore":
+                # 退出事件要收回：玩家關掉對話框後工具不能自己結束
+                probe = f"[Threading.EventWaitHandle]::OpenExisting('{box.named}quit').WaitOne(0)"
+                left = subprocess.run([shell, "-NoProfile", "-Command", probe], capture_output=True, text=True, check=True).stdout.strip()
+                assert left == "False", left
         finally:
             tool.kill()
             box.close()

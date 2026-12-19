@@ -143,6 +143,11 @@ function Stop-Guard {
             Start-Sleep -Milliseconds 100
             if (-not (Test-Running)) { return }
         }
+        # 請不動就把事件收回：不然玩家關掉對話框後工具會自己結束，卻沒有新版接手
+        $ev = $null
+        try {
+            if ([Threading.EventWaitHandle]::TryOpenExisting($Named + "quit", [ref]$ev)) { try { [void]$ev.Reset() } finally { $ev.Dispose() } }
+        } catch { }
     }
     throw (T "cannot_stop")
 }
@@ -261,8 +266,14 @@ function Uninstall-Tool {
     $ours = $auto -eq "on" -or $auto -eq "stale"
     if (-not (Test-Path -LiteralPath $InstallDir) -and -not $ours) { Write-Host (T "nothing"); return }
     Stop-Guard
+    if (Test-Path -LiteralPath $InstallDir) {
+        for ($i = 0; ; $i++) {
+            # 和安裝一樣：程序剛結束時 exe 可能還被鎖住一下；刪不掉就連捷徑也留著，重選一次即可
+            try { Remove-Item -LiteralPath $InstallDir -Recurse -Force; break }
+            catch { if ($i -ge 30) { throw }; Start-Sleep -Milliseconds 100 }
+        }
+    }
     if ($ours) { Remove-Item -LiteralPath $Link -Force }
-    if (Test-Path -LiteralPath $InstallDir) { Remove-Item -LiteralPath $InstallDir -Recurse -Force }
     Write-Tint ("[✓] " + (T "removed")) Green
     if ($Settings -and (Test-Path -LiteralPath $Settings)) { Write-Host (T "settings_kept" $Settings) }
 }
