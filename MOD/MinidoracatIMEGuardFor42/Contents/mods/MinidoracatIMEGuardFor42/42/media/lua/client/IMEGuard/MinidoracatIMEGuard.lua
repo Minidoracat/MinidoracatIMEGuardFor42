@@ -101,18 +101,30 @@ if WINDOWS then
 end
 
 local remindOption
+local warnedNotice = false
 local function setAcked(value)
     acked = value
-    pcall(put, NOTICE_FILE, value) -- 寫不進去就下次再提醒，不重試
+    local ok, written = pcall(put, NOTICE_FILE, value) -- 寫不進去就下次再提醒，不重試
+    if not (ok and written) and not warnedNotice then
+        warnedNotice = true
+        print(TAG .. " cannot write " .. root .. NOTICE_FILE .. "; the reminder choice will not be kept")
+    end
     if remindOption then remindOption:setValue(value ~= "never") end
 end
 
 if WINDOWS and PZAPI and PZAPI.ModOptions then
-    local options = PZAPI.ModOptions:create("MinidoracatIMEGuardFor42", "UI_MinidoracatIMEGuard_Title")
-    remindOption = options:addTickBox("Remind", "UI_MinidoracatIMEGuard_Remind", acked ~= "never", nil)
-    remindOption.getValue = nil -- save() 只寫有 getValue 的選項（PZAPI/ModOptions.lua:263）：真相只在 notice.txt
-    -- 重新打開時清掉「已提醒」，下次沒工具會再提醒一次
-    remindOption.onChangeApply = function(_, on) setAcked(on and "" or "never") end
+    -- 原版選項 API 變了也不能拖垮下面的訊號寫檔
+    local ok, err = pcall(function()
+        local options = PZAPI.ModOptions:create("MinidoracatIMEGuardFor42", "UI_MinidoracatIMEGuard_Title")
+        remindOption = options:addTickBox("Remind", "UI_MinidoracatIMEGuard_Remind", acked ~= "never", nil)
+        remindOption.getValue = nil -- save() 只寫有 getValue 的選項（PZAPI/ModOptions.lua:263）：真相只在 notice.txt
+        -- 重新打開時清掉「已提醒」，下次沒工具會再提醒一次
+        remindOption.onChangeApply = function(_, on) setAcked(on and "" or "never") end
+    end)
+    if not ok then
+        remindOption = nil
+        print(TAG .. " options failed: " .. tostring(err))
+    end
 end
 
 local probe

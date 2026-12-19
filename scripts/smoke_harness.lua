@@ -556,6 +556,22 @@ card.children[2]:click()
 check(card.removed and files[NOTICE] == required, "按「知道了」：記下版本並收卡")
 
 fresh(nil)
+gameStart()
+card = cards[1]
+card.never:click()
+card.children[2]:click()
+check(card.removed and files[NOTICE] == "never", "勾「不再提醒」再按「知道了」：仍是 never")
+
+fresh(nil)
+gameStart()
+card = cards[1]
+option:onChangeApply(false)
+render(card, 0.1)
+check(card.never.sel[1] == true, "卡片開著時在選項頁取消：卡上的勾選跟著打勾")
+card.never:click()
+check(files[NOTICE] == required and option.value == true, "卡上取消勾選：寫回版本，選項頁跟著打開")
+
+fresh(nil)
 local realNew = ISPanel.new
 ISPanel.new = function() error("boom") end
 from = #prints
@@ -564,6 +580,15 @@ ISPanel.new = realNew
 typing = true; tick()
 check(files[STATE] == "1", "建卡丟錯後打字照樣寫 state.txt")
 typing = false; tick()
+
+local realCreate = PZAPI.ModOptions.create
+PZAPI.ModOptions.create = function() error("api changed") end
+from = #prints
+fresh(nil)
+typing = true; tick()
+check(files[STATE] == "1" and logged("options failed", from), "選項 API 丟錯：只印一行，打字照樣寫 state.txt")
+typing = false; tick()
+PZAPI.ModOptions.create = realCreate
 
 old[NOTICE] = "never"
 fresh(nil)
