@@ -1,3 +1,9 @@
 {
-  "UI_MinidoracatIMEGuard_ToolMissing": "IME Guard：連携ツールが見つかりません。GitHub Releases から最新版の pz-ime-guard を入手して起動してください。"
+  "UI_MinidoracatIMEGuard_Title": "IME Guard",
+  "UI_MinidoracatIMEGuard_NoticeHead": "連携ツール pz-ime-guard が見つかりません。",
+  "UI_MinidoracatIMEGuard_NoticeBody": "中国語、日本語、韓国語の IME で入力するときだけ\n必要です。ワークショップページの GitHub リンクから\nダウンロードまたは更新して起動してください。\n使わない場合は無視してかまいません。",
+  "UI_MinidoracatIMEGuard_NoticeNever": "今後表示しない",
+  "UI_MinidoracatIMEGuard_NoticeOK": "了解",
+  "UI_MinidoracatIMEGuard_NoticeHint": "「%1 > %2」でいつでも再表示できます。",
+  "UI_MinidoracatIMEGuard_Remind": "連携ツールが見つからないときに通知する"
 }

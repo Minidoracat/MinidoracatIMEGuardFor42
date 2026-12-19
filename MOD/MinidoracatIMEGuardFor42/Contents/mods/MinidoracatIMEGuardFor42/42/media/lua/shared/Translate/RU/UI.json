@@ -1,3 +1,9 @@
 {
-  "UI_MinidoracatIMEGuard_ToolMissing": "IME Guard: программа не обнаружена. Скачайте последнюю версию pz-ime-guard с GitHub Releases и запустите её."
+  "UI_MinidoracatIMEGuard_Title": "IME Guard",
+  "UI_MinidoracatIMEGuard_NoticeHead": "Программа pz-ime-guard не обнаружена.",
+  "UI_MinidoracatIMEGuard_NoticeBody": "Она нужна, только если вы печатаете через\nкитайский, японский или корейский IME: скачайте\nили обновите её по ссылке GitHub на странице\nМастерской и запустите.\nЕсли IME не нужен, это можно игнорировать.",
+  "UI_MinidoracatIMEGuard_NoticeNever": "Больше не напоминать",
+  "UI_MinidoracatIMEGuard_NoticeOK": "Понятно",
+  "UI_MinidoracatIMEGuard_NoticeHint": "Включить снова можно в %1 > %2.",
+  "UI_MinidoracatIMEGuard_Remind": "Напоминать, если программа не обнаружена"
 }

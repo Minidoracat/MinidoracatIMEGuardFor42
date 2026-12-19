@@ -1,3 +1,9 @@
 {
-  "UI_MinidoracatIMEGuard_ToolMissing": "IME Guard: companion tool not detected. Get the latest pz-ime-guard from GitHub Releases and run it."
+  "UI_MinidoracatIMEGuard_Title": "IME Guard",
+  "UI_MinidoracatIMEGuard_NoticeHead": "Companion tool pz-ime-guard not detected.",
+  "UI_MinidoracatIMEGuard_NoticeBody": "Only needed if you type with a Chinese, Japanese\nor Korean IME: download or update it from the\nGitHub link on the Workshop page, then run it.\nIf you don't use one, you can ignore this.",
+  "UI_MinidoracatIMEGuard_NoticeNever": "Don't remind me again",
+  "UI_MinidoracatIMEGuard_NoticeOK": "Got it",
+  "UI_MinidoracatIMEGuard_NoticeHint": "You can turn this back on in %1 > %2.",
+  "UI_MinidoracatIMEGuard_Remind": "Remind me when the companion tool is not detected"
 }

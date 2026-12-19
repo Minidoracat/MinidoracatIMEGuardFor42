@@ -7,8 +7,9 @@
 - 標準 Lua 有 next/xpcall，Kahlua 沒有——本 harness **測不出**誤用，
   那由 scripts/verify_mod.py 的靜態掃描負責（發版前兩者都要跑）
 - 輸入法切換本身在外部工具（tools/pz-ime-guard），這裡只驗訊號端：「打字狀態變了才寫檔、寫的內容對、
-  工具不在線時提醒一次、關程序的四條路徑會寫退出旗標而取消不會、打字中把游標位置與文字變動寫進 caret.txt
-  （密碼框只寫序號、算位置出錯不拖累 state.txt）」。
+  工具不在線時出提醒卡（看滿 5 秒或按鈕才算提醒過、不再提醒、非 Windows 不跑）、關程序的四條路徑會寫退出旗標
+  而取消不會、打字中把游標位置與文字變動寫進 caret.txt（密碼框只寫序號、算位置出錯不拖累 state.txt）」。
+  卡片的元件是假的，只驗流程與存檔；畫面、字型與位置的實際樣子要看實機。
   實機證據見 .omc/artifacts/e2e-*。
 ]]
 
@@ -21,7 +22,9 @@ local files, old = {}, {}
 local cache = "D:/遊戲 測試/client1"
 function getMyDocumentFolder() return cache end
 local writerAvailable = true
-local prints, halo = {}, {}
+local prints = {}
+local windows = true
+function isSystemWindows() return windows end
 
 function getTimestamp() return now end
 function getText(key) return key end
@@ -33,9 +36,53 @@ function getCore()
         getScreenHeight = function() return 900 end,
     }
 end
-function getPlayer()
-    return { setHaloNote = function(_, text) halo[#halo + 1] = text end }
-end
+-- 假的原版 UI 元件：只記建立、加入／移出 UIManager、勾選與按鈕回呼；滑鼠是否停在卡上由 mouseOver 決定
+local cards, mouseOver, frameMs = {}, false, 0
+local Base = {}
+Base.__index = Base
+function Base:derive(name) local c = setmetatable({ Type = name }, { __index = self }); c.__index = c; return c end
+function Base:new(x, y, w, h) return setmetatable({ x = x, y = y, width = w, height = h, children = {} }, self) end
+function Base:initialise() end
+function Base:addChild(c) self.children[#self.children + 1] = c end
+function Base:getX() return self.x end
+function Base:getY() return self.y end
+function Base:getWidth() return self.width end
+function Base:getHeight() return self.height end
+function Base:setX(v) self.x = v end
+function Base:setY(v) self.y = v end
+function Base:setWidth(v) self.width = v end
+function Base:setHeight(v) self.height = v end
+function Base:addToUIManager() cards[#cards + 1] = self end
+function Base:removeFromUIManager() self.removed = true end
+function Base:isMouseOver() return mouseOver end
+function Base:prerender() end
+function Base:drawText() end
+ISPanel = Base:derive("ISPanel")
+ISTickBox = Base:derive("ISTickBox")
+function ISTickBox:new(x, y, w, h, name, target, fn) local o = Base.new(self, x, y, w, h); o.target, o.fn, o.sel = target, fn, {}; return o end
+function ISTickBox:addOption(label) self.label, self.height = label, 22 end
+function ISTickBox:setWidthToFit() self.width = 26 + 7 * #self.label end
+function ISTickBox:setSelected(i, v) self.sel[i] = v end
+function ISTickBox:click() self.sel[1] = not self.sel[1]; self.fn(self.target, 1, self.sel[1], nil, nil, self) end
+ISButton = Base:derive("ISButton")
+function ISButton:new(x, y, w, h, title, target, fn) local o = Base.new(self, x, y, w, h); o.target, o.fn = target, fn; return o end
+function ISButton:setBackgroundRGBA() end
+function ISButton:setBackgroundColorMouseOverRGBA() end
+function ISButton:setBorderRGBA() end
+function ISButton:click() self.fn(self.target, self) end
+function getPlayerData() return { equipped = { getRight = function() return 70 end } } end
+function getPlayerInventory() return { titleBarHeight = function() return 20 end } end
+function getPlayerScreenLeft() return 0 end
+function getPlayerScreenTop() return 0 end
+local option -- 本 MOD 在「選項 > 模組」註冊的勾選框
+PZAPI = { ModOptions = { create = function()
+    return { addTickBox = function(_, id, name, value)
+        option = { id = id, name = name, value = value }
+        option.getValue = function(o) return o.value end
+        option.setValue = function(o, v) o.value = v end
+        return option
+    end }
+end } }
 
 -- 假的 UI 樹：Java 的 ArrayList（size／get 從 0 起算）、面板、UITextBox2。字寬 7（"Big" 字型 10）、行高 20、內距 2。
 local ui = {}
@@ -66,10 +113,14 @@ local function textbox(o)
     }
 end
 function instanceof(e, name) return e.class == name or (name == "UIElement" and e.class == "UITextBox2") end
-UIManager = { getUI = function() return jlist(ui) end }
-UIFont = { Small = "Small" }
+UIManager = { getUI = function() return jlist(ui) end, getMillisSinceLastRender = function() return frameMs end }
+UIFont = { Small = "Small", Medium = "Medium" }
 function getTextManager()
-    return { MeasureStringX = function(_, font, s) return (font == "Big" and 10 or 7) * #s end, getFontHeight = function() return 20 end }
+    return {
+        MeasureStringX = function(_, font, s) return (font == "Big" and 10 or 7) * #s end,
+        MeasureStringY = function(_, _, s) return 20 * (select(2, s:gsub("\n", "")) + 1) end,
+        getFontHeight = function() return 20 end,
+    }
 end
 local function rawWriter(name)
     if not writerAvailable then return nil end
@@ -101,16 +152,18 @@ local function fire(name) for _, fn in ipairs(handlers[name] or {}) do fn() end 
 
 -- 42.23 的 ModStorage：reader 找不到私檔時回落到舊 Lua 根（old），只有絕對路徑 fileExists 看得出實體私檔。
 local HB = "MinidoracatIMEGuard/heartbeat.txt"
+local NOTICE = "notice.txt"
 local private = cache .. "/mod_storage/minidoracatimeguardfor42/"
-local reads = 0
+local reads = 0 -- 只算讀心跳
 function fileExists(path)
-    assert(path == private .. HB)
-    return files[HB] ~= nil
+    local name = path:sub(#private + 1)
+    assert(path:sub(1, #private) == private and (name == HB or name == NOTICE))
+    return files[name] ~= nil
 end
 local storage = {
     writer = function(_, name) return rawWriter(name) end,
     reader = function(_, name)
-        reads = reads + 1
+        if name == HB then reads = reads + 1 end
         if files[name] ~= nil then return rawReader(name) end
         local current = files
         files = old
@@ -171,17 +224,17 @@ writerAvailable = true
 -- ===== 情境三：進遊戲時的工具在線判定 =====
 io.write("情境三：heartbeat\n")
 local function gameStart(update)
-    halo = {}
+    cards = {}
     fire("OnGameStart")
     for second = 1, 7 do
         now = now + 1
         if update then update(second) end
         fire("OnTickEvenPaused")
     end
-    return #halo
+    return #cards
 end
 files[HB] = nil
-check(gameStart() == 1 and halo[1] == "UI_MinidoracatIMEGuard_ToolMissing", "沒有 heartbeat -> 提醒一次")
+check(gameStart() == 1 and cards[1].texts[1].text == "UI_MinidoracatIMEGuard_Title", "沒有 heartbeat -> 出一張提醒卡")
 files[HB] = tostring(now - 3)
 check(gameStart() == 1, "同一目錄 3 秒前的殘留 heartbeat 不算在線")
 local function pulse(second)
@@ -399,9 +452,123 @@ tick(15)
 check(files[CARET] == "2", "密碼欄補送不帶位置")
 fire("OnGameStart")
 fire("OnGameBoot")
-halo = {}
+cards = {}
 now = now + 8; fire("OnFETick")
-check(#halo == 0, "回主選單後不顯示上一局的提醒")
+check(#cards == 0, "回主選單後不顯示上一局的提醒")
+
+io.write("情境七：沒偵測到工具的提醒卡\n")
+local function render(card, seconds, over) -- 每幀 100 毫秒；收起後原版不再畫它
+    mouseOver, frameMs = over or false, 100
+    for _ = 1, math.floor(seconds * 10 + 0.5) do
+        if not card.removed then card:prerender() end
+    end
+    mouseOver = false
+end
+local function logged(text, from)
+    for i = from + 1, #prints do
+        if prints[i]:find(text, 1, true) then return true end
+    end
+    return false
+end
+local function tickSeconds(seconds, update)
+    for s = 1, seconds do
+        now = now + 1
+        if update then update(s) end
+        tick()
+    end
+end
+local function fresh(notice)
+    files[HB], files[NOTICE] = nil, notice
+    boot()
+end
+
+windows, option = false, nil
+fresh(nil)
+local from = #prints
+check(gameStart() == 0 and not logged("not detected", from) and option == nil, "Mac／Linux：不讀心跳、不出卡、不註冊選項")
+windows = true
+
+fresh(nil)
+check(option and option.value == true and option.getValue == nil, "選項頁勾選框預設打開，且不寫進 ModOptions.ini")
+cards = {}
+fire("OnGameStart")
+now = now + 30 -- MP 進場後卡著等伺服器
+from = #prints
+tickSeconds(7, pulse)
+check(#cards == 0 and logged("tool alive", from), "進場卡頓 30 秒：工具照常回應就不誤判")
+
+fresh(nil)
+check(gameStart() == 1, "沒工具、沒提醒過 -> 出卡")
+local card = cards[1]
+check(card.x == 80 and card.y == 32, "卡片在側欄右緣 +10、容器欄標題列下方")
+render(card, 4.9)
+check(files[NOTICE] == nil, "顯示不滿 5 秒：不算提醒過")
+boot()
+check(gameStart() == 1, "不滿 5 秒就離開 -> 下次再提醒")
+render(cards[1], 5)
+local required = files[NOTICE]
+check(required and required ~= "" and required ~= "never", "顯示滿 5 秒：記下這版需要的工具版本")
+boot()
+from = #prints
+check(gameStart() == 0 and logged("not detected", from), "同一版提醒過就不再出卡，console 照印")
+
+fresh("0.0.1")
+check(gameStart() == 1, "記的是舊版本（新 MOD 需要新工具）-> 再提醒一次")
+card = cards[1]
+card.never:click()
+check(files[NOTICE] == "never" and option.value == false, "勾「不再提醒」：寫 never，選項頁跟著取消")
+render(card, 15)
+check(card.removed and files[NOTICE] == "never", "15 秒自動收起，已勾的照樣算數")
+boot()
+check(option.value == false and gameStart() == 0, "不再提醒：重開後不出卡")
+option:onChangeApply(true)
+check(files[NOTICE] == "", "選項頁重新打開：清掉提醒紀錄")
+boot()
+check(gameStart() == 1, "重新打開後沒工具 -> 再提醒")
+option:onChangeApply(false)
+check(files[NOTICE] == "never", "選項頁取消：寫 never")
+
+fresh(nil)
+gameStart()
+card = cards[1]
+render(card, 20, true)
+check(not card.removed, "滑鼠停在卡上 20 秒不收")
+render(card, 14.9)
+check(not card.removed, "移開後還不到 15 秒不收")
+render(card, 0.1)
+check(card.removed, "移開滿 15 秒收起")
+files[HB] = tostring(now)
+local readsBefore = reads
+tickSeconds(5)
+check(reads == readsBefore, "卡片收起後不再讀心跳")
+
+fresh(nil)
+gameStart()
+card = cards[1]
+from = #prints
+tickSeconds(6, pulse)
+check(card.removed and logged("tool alive", from) and files[NOTICE] == nil, "卡片開著時工具上線：立刻收卡，不算提醒過")
+
+fresh(nil)
+gameStart()
+card = cards[1]
+card.children[2]:click()
+check(card.removed and files[NOTICE] == required, "按「知道了」：記下版本並收卡")
+
+fresh(nil)
+local realNew = ISPanel.new
+ISPanel.new = function() error("boom") end
+from = #prints
+check(gameStart() == 0 and logged("reminder failed", from), "建卡丟錯：只印一行，不出卡")
+ISPanel.new = realNew
+typing = true; tick()
+check(files[STATE] == "1", "建卡丟錯後打字照樣寫 state.txt")
+typing = false; tick()
+
+old[NOTICE] = "never"
+fresh(nil)
+check(gameStart() == 1, "只有舊 Lua 根有 notice.txt：不採信，照樣提醒")
+old[NOTICE] = nil
 
 io.write("\n")
 if failures > 0 then

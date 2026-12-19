@@ -1,3 +1,9 @@
 {
-  "UI_MinidoracatIMEGuard_ToolMissing": "IME Guard: yardımcı araç algılanmadı. GitHub Releases üzerinden pz-ime-guard'ın en son sürümünü indirip çalıştırın."
+  "UI_MinidoracatIMEGuard_Title": "IME Guard",
+  "UI_MinidoracatIMEGuard_NoticeHead": "Yardımcı araç pz-ime-guard algılanmadı.",
+  "UI_MinidoracatIMEGuard_NoticeBody": "Yalnızca Çince, Japonca veya Korece IME ile\nyazıyorsanız gerekir: Atölye sayfasındaki GitHub\nbağlantısından indirin ya da güncelleyin ve\nçalıştırın. Kullanmıyorsanız yok sayabilirsiniz.",
+  "UI_MinidoracatIMEGuard_NoticeNever": "Bir daha hatırlatma",
+  "UI_MinidoracatIMEGuard_NoticeOK": "Anladım",
+  "UI_MinidoracatIMEGuard_NoticeHint": "%1 > %2 bölümünden yeniden açabilirsiniz.",
+  "UI_MinidoracatIMEGuard_Remind": "Yardımcı araç algılanmazsa hatırlat"
 }

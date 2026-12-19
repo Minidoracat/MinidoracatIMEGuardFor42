@@ -10,7 +10,8 @@ Java 之前就消失了。Kahlua 碰不到 user32，MOD 本身無法切換輸入
      工具讀它：0 → 把 PZ 視窗切到 en-US；1 → 切回玩家原本的輸入法。
   2.「玩家是不是按了關程序？」——見下方「正常退出」。
   3.「游標在視窗的哪裡、框裡的字變了沒？」——打字中才寫 caret.txt，見下方「組字顯示」。
-工具每 2 秒把 epoch 秒寫進同目錄 heartbeat.txt；進遊戲後限時確認它有繼續更新。
+工具每 2 秒把 epoch 秒寫進同目錄 heartbeat.txt；進遊戲後讀 5 秒確認它有繼續更新，
+沒有就在左上角提醒（見下方「沒偵測到工具的提醒」）。Mac／Linux 沒有這個問題也沒有工具，整段不跑。
 【邊界】訊號名稱相對於本次快取的 MOD 儲存空間。只寫變動與失敗補送，不搬移上局的旗標。
 ]]
 
@@ -20,6 +21,8 @@ local STATE_FILE = DIR .. "state.txt"
 local EXIT_FILE = DIR .. "exiting.txt"
 local HEARTBEAT_FILE = DIR .. "heartbeat.txt"
 local HEARTBEAT_MAX_AGE = 10 -- 秒；工具每 2 秒寫一次
+local PROBE_READS = 5 -- 進場後要讀滿幾個不同的秒才判定沒有工具
+local WINDOWS = isSystemWindows()
 
 local root = getMyDocumentFolder() .. "/mod_storage/minidoracatimeguardfor42/"
 
@@ -68,7 +71,146 @@ local function readHeartbeat()
     if complete and line and string.match(line, "^%d+$") then return tonumber(line) end
 end
 
+--[[ 沒偵測到工具的提醒（notice.txt，一行："never"＝不再提醒、版本號＝這一版提醒過、其他＝還沒提醒）
+
+伺服器 Mods= 必須列本 MOD，所以用不到輸入法的玩家也會載入它：提醒只在左上角放一張卡，
+看滿 5 秒或按任一鈕才算提醒過；TOOL_REQUIRED 變了（新版 MOD 需要新版工具）才再提醒一次。
+心跳只有時間，讀不出工具版號，所以「需要哪一版」只能由 MOD 自己記。
+notice.txt 不屬於和工具之間的檔案協定：放在 MOD 儲存根目錄，工具只監看 MinidoracatIMEGuard/，寫它不會叫醒工具。
+「選項 > 模組」的勾選框只是同一個值的另一個開關，不進 ModOptions.ini：原版 save() 會把沒載入的 MOD 的行黏在一起，
+主選單沒有 MOD 建選項時按套用還會把整個檔清空；本 MOD 多半只在進伺服器時才載入，存那裡「不再提醒」會丟。
+]]
+local NOTICE_FILE = "notice.txt"
+local TOOL_REQUIRED = "0.3.2" -- 只在新版 MOD 需要新版工具時改（references/release.md）
+local SHOWN_MS, IDLE_MS = 5000, 15000
+
+local function readNotice()
+    -- reader 會回落到舊 Lua 根的同名檔：先確認私檔真的在
+    if not fileExists(root .. NOTICE_FILE) then return "" end
+    local reader = getModStorage():reader(NOTICE_FILE)
+    if not reader then return "" end
+    local line = reader:readLine()
+    reader:close()
+    return line or ""
+end
+
+local acked = ""
+if WINDOWS then
+    local ok, value = pcall(readNotice)
+    if ok then acked = value end
+end
+
+local remindOption
+local function setAcked(value)
+    acked = value
+    pcall(put, NOTICE_FILE, value) -- 寫不進去就下次再提醒，不重試
+    if remindOption then remindOption:setValue(value ~= "never") end
+end
+
+if WINDOWS and PZAPI and PZAPI.ModOptions then
+    local options = PZAPI.ModOptions:create("MinidoracatIMEGuardFor42", "UI_MinidoracatIMEGuard_Title")
+    remindOption = options:addTickBox("Remind", "UI_MinidoracatIMEGuard_Remind", acked ~= "never", nil)
+    remindOption.getValue = nil -- save() 只寫有 getValue 的選項（PZAPI/ModOptions.lua:263）：真相只在 notice.txt
+    -- 重新打開時清掉「已提醒」，下次沒工具會再提醒一次
+    remindOption.onChangeApply = function(_, on) setAcked(on and "" or "never") end
+end
+
 local probe
+local Notice
+
+local function closeNotice(card)
+    card:removeFromUIManager()
+    if probe and probe.card == card then probe = nil end
+end
+
+local function noticeClass()
+    if Notice then return Notice end
+    Notice = ISPanel:derive("MinidoracatIMEGuardNotice")
+    -- UI 被 ESC 選單藏起來時不畫，計時自然停住
+    function Notice:prerender()
+        ISPanel.prerender(self)
+        local ms = UIManager.getMillisSinceLastRender()
+        self.shown = self.shown + ms
+        if self.shown >= SHOWN_MS and acked ~= "never" and acked ~= TOOL_REQUIRED then setAcked(TOOL_REQUIRED) end
+        if not self:isMouseOver() then self.idle = self.idle + ms end
+        if self.idle >= IDLE_MS then
+            closeNotice(self) -- 已勾的「不再提醒」在勾下時就寫了
+            return
+        end
+        self.never:setSelected(1, acked == "never") -- 選項頁改了也跟著變
+    end
+    function Notice:render()
+        for _, t in ipairs(self.texts) do
+            self:drawText(t.text, t.x, t.y, t.c, t.c, t.c, 1, t.font)
+        end
+    end
+    function Notice:onNever(_, selected)
+        setAcked(selected and "never" or TOOL_REQUIRED)
+    end
+    function Notice:onOK()
+        if acked ~= "never" then setAcked(TOOL_REQUIRED) end
+        closeNotice(self)
+    end
+    return Notice
+end
+
+-- 換行由各語言的翻譯自己放 \n；寬度量最寬的一行，字型大小 1-5 都照字寬排
+local function showNotice()
+    local class = noticeClass()
+    local tm = getTextManager()
+    local small = tm:getFontHeight(UIFont.Small)
+    local pad, gap = math.floor(small * 0.65), math.floor(small / 2)
+    local texts, y, w = {}, pad, 0
+    local function text(s, font, c)
+        texts[#texts + 1] = { text = s, x = pad, y = y, c = c, font = font }
+        w = math.max(w, tm:MeasureStringX(font, s))
+        y = y + tm:MeasureStringY(font, s) + gap
+    end
+    text(getText("UI_MinidoracatIMEGuard_Title"), UIFont.Medium, 1)
+    text(getText("UI_MinidoracatIMEGuard_NoticeHead"), UIFont.Small, 1)
+    text(getText("UI_MinidoracatIMEGuard_NoticeBody"), UIFont.Small, 0.85)
+
+    local card = class:new(0, 0, 10, 10)
+    card:initialise()
+    card.backgroundColor = { r = 0, g = 0, b = 0, a = 0.9 }
+    card.borderColor = { r = 0.4, g = 0.4, b = 0.4, a = 1 }
+    card.texts, card.shown, card.idle = texts, 0, 0
+
+    local okText = getText("UI_MinidoracatIMEGuard_NoticeOK")
+    local btnW, btnH = tm:MeasureStringX(UIFont.Small, okText) + pad * 2, small + gap
+    local never = ISTickBox:new(pad, y, 10, btnH, "", card, Notice.onNever, nil, nil)
+    never.choicesColor = { r = 1, g = 1, b = 1, a = 1 }
+    never:initialise()
+    card:addChild(never) -- 要在 addOption 之前
+    never:addOption(getText("UI_MinidoracatIMEGuard_NoticeNever"))
+    never:setWidthToFit()
+    local rowH = math.max(btnH, never:getHeight())
+    never:setY(y + math.floor((rowH - never:getHeight()) / 2))
+    local ok = ISButton:new(0, y + math.floor((rowH - btnH) / 2), btnW, btnH, okText, card, Notice.onOK, nil, nil)
+    ok:initialise()
+    ok:setBackgroundRGBA(1, 0.85, 0.4, 1)
+    ok:setBackgroundColorMouseOverRGBA(1, 0.92, 0.6, 1)
+    ok:setBorderRGBA(1, 0.85, 0.4, 1)
+    ok.textColor = { r = 0.1, g = 0.08, b = 0.02, a = 1 }
+    card:addChild(ok)
+    card.never = never
+    w = math.max(w, never:getWidth() + gap * 2 + btnW)
+    y = y + rowH + gap
+    text(getText("UI_MinidoracatIMEGuard_NoticeHint", getText("UI_mainscreen_option"), getText("UI_mainscreen_mods")), UIFont.Small, 0.62)
+
+    local width = w + pad * 2
+    ok:setX(width - pad - btnW)
+    card:setWidth(width)
+    card:setHeight(y - gap + pad)
+    -- 側欄右邊、頂端收合的容器欄下方；分割畫面只給第一位玩家。物品欄可能被拖走，只拿它的標題列高度
+    local data = getPlayerData(0)
+    local inv = getPlayerInventory(0)
+    card:setX(data and data.equipped and data.equipped:getRight() + 10 or getPlayerScreenLeft(0) + 84)
+    card:setY(getPlayerScreenTop(0) + (inv and inv:titleBarHeight() or 16) + 12)
+    card:addToUIManager()
+    return card
+end
+
 local function checkHeartbeat()
     local now = getTimestamp()
     if probe.last == now then return end
@@ -76,21 +218,30 @@ local function checkHeartbeat()
     -- 進場時的舊值加一次未配對的開機就緒訊號，不能冒充兩次回應。
     if probe.last and ok and stamp and stamp > probe.start and math.abs(now - stamp) <= HEARTBEAT_MAX_AGE then
         if probe.stamp and stamp > probe.stamp then
+            if probe.card then probe.card:removeFromUIManager() end -- 工具在卡片開著時連上：立刻收
             probe = nil
             print(TAG .. " companion tool alive")
             return
         end
         probe.stamp = stamp
     end
-    if now >= probe.start and now < probe.start + 5 then
-        probe.last = now
+    probe.last = now
+    if probe.card then return end -- 卡片開著：只等工具上線
+    -- 只算真的讀過的秒數：MP 進場後會卡著等伺服器，用牆鐘期限的話有工具也會被判沒有
+    probe.checks = probe.checks + 1
+    if probe.checks <= PROBE_READS then return end
+    print(TAG .. " companion tool not detected: " .. root .. HEARTBEAT_FILE .. " missing, invalid or not advancing")
+    if acked == "never" or acked == TOOL_REQUIRED then
+        probe = nil
         return
     end
-    probe = nil
-    print(TAG .. " companion tool not detected: " .. root .. HEARTBEAT_FILE .. " missing, invalid or not advancing")
-    local player = getPlayer()
-    if player then
-        player:setHaloNote(getText("UI_MinidoracatIMEGuard_ToolMissing"), 255, 200, 80, 400)
+    -- 建卡丟錯不能擋住 onTick 後面的 state.txt
+    local shown, card = pcall(showNotice)
+    if shown then
+        probe.card = card
+    else
+        probe = nil
+        print(TAG .. " reminder failed: " .. tostring(card))
     end
 end
 
@@ -270,6 +421,7 @@ Events.OnGameBoot.Add(function()
 end)
 
 Events.OnGameStart.Add(function()
-    probe = { start = getTimestamp() }
+    if not WINDOWS then return end
+    probe = { start = getTimestamp(), checks = 0 }
     checkHeartbeat()
 end)

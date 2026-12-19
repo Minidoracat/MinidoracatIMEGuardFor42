@@ -1,3 +1,9 @@
 {
-  "UI_MinidoracatIMEGuard_ToolMissing": "IME Guard : outil non détecté. Téléchargez la dernière version de pz-ime-guard depuis GitHub Releases et lancez-la."
+  "UI_MinidoracatIMEGuard_Title": "IME Guard",
+  "UI_MinidoracatIMEGuard_NoticeHead": "Outil pz-ime-guard non détecté.",
+  "UI_MinidoracatIMEGuard_NoticeBody": "Nécessaire uniquement si vous tapez avec un IME\nchinois, japonais ou coréen : téléchargez-le ou\nmettez-le à jour via le lien GitHub de la page\nWorkshop, puis lancez-le.\nSinon, vous pouvez ignorer ce message.",
+  "UI_MinidoracatIMEGuard_NoticeNever": "Ne plus me le rappeler",
+  "UI_MinidoracatIMEGuard_NoticeOK": "Compris",
+  "UI_MinidoracatIMEGuard_NoticeHint": "Vous pouvez le réactiver dans %1 > %2.",
+  "UI_MinidoracatIMEGuard_Remind": "Me prévenir si l'outil n'est pas détecté"
 }

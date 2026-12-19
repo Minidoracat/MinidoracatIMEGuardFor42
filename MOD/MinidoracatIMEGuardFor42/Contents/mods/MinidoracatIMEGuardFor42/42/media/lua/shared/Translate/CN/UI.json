@@ -1,3 +1,9 @@
 {
-  "UI_MinidoracatIMEGuard_ToolMissing": "输入法守卫：未检测到配套工具。请从 GitHub Releases 更新并启动 pz-ime-guard。"
+  "UI_MinidoracatIMEGuard_Title": "输入法守卫",
+  "UI_MinidoracatIMEGuard_NoticeHead": "没有检测到配套工具 pz-ime-guard。",
+  "UI_MinidoracatIMEGuard_NoticeBody": "只有用中文、日文或韩文输入法打字才需要它：\n请从创意工坊页面的 GitHub 链接下载或更新后运行。\n用不到可以忽略。",
+  "UI_MinidoracatIMEGuard_NoticeNever": "不再提醒",
+  "UI_MinidoracatIMEGuard_NoticeOK": "知道了",
+  "UI_MinidoracatIMEGuard_NoticeHint": "之后可在「%1 > %2」中重新开启提醒。",
+  "UI_MinidoracatIMEGuard_Remind": "未检测到配套工具时提醒我"
 }
