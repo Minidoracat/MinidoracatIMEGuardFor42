@@ -180,6 +180,7 @@ local function showNotice()
     local btnW, btnH = tm:MeasureStringX(UIFont.Small, okText) + pad * 2, small + gap
     local never = ISTickBox:new(pad, y, 10, btnH, "", card, Notice.onNever, nil, nil)
     never.choicesColor = { r = 1, g = 1, b = 1, a = 1 }
+    never.borderColor = { r = 1, g = 1, b = 1, a = 0.4 } -- 原版 0.2 在 0.9 黑底上幾乎看不到框（E2E 截圖）
     never:initialise()
     card:addChild(never) -- 要在 addOption 之前
     never:addOption(getText("UI_MinidoracatIMEGuard_NoticeNever"))
