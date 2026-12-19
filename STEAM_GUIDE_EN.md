@@ -167,8 +167,9 @@ When you confirm quitting to desktop from the game's menus (main menu, in-game q
 [*] Normal for an unsigned exe; see Quick start step 3.
 [*] Builds and scans: see "Safety and privacy".
 [/list]
-[h3]Companion tool not detected in game?[/h3]
+[h3]"Companion tool not detected" card in the top-left corner?[/h3]
 [list]
+[*] You only need the tool to type with a Chinese, Japanese or Korean IME. If you don't, tick "Don't remind me again" or press "Got it" and it won't come back (turn it on again under Options > Mods).
 [*] The mod did not receive regular replies for this game. For 42.23, download the updated tool from GitHub Releases even if an older copy is running.
 [*] If it keeps waiting, make sure the game is 42.23.0 or later (the new tool does not guard 42.22), the mod is enabled and both programs run as a regular user. If another game window cannot be identified, close all copies of the game and restart just one.
 [*] No keycap icon in the tray (check the ^ overflow)? Run the exe.
