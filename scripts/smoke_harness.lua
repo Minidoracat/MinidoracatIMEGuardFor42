@@ -226,7 +226,7 @@ io.write("情境三：heartbeat\n")
 local function gameStart(update)
     cards = {}
     fire("OnGameStart")
-    for second = 1, 7 do
+    for second = 1, 10 do
         now = now + 1
         if update then update(second) end
         fire("OnTickEvenPaused")
@@ -241,6 +241,13 @@ local function pulse(second)
     if second % 2 == 0 then files[HB] = tostring(now) end
 end
 check(gameStart(pulse) == 0 and prints[#prints]:find("tool alive", 1, true), "進場後真的更新才算在線")
+-- 實際間隔是 2 秒加上喚醒延遲：進場那一秒先寫一筆（不算），之後每 2.15 秒一筆，每筆都在讀過之後才落地（2026-12-20 實機卡片閃一下）
+local function lagging(second)
+    for t = 0.9, second, 2.15 do
+        if t > second - 1 then files[HB] = tostring(now - second + math.floor(t)) end
+    end
+end
+check(gameStart(lagging) == 0 and prints[#prints]:find("tool alive", 1, true), "心跳間隔略長於 2 秒、相位最差：不閃卡")
 check(gameStart(function() files[HB] = tostring(now - 11) end) == 1, "過期心跳即使變動也無效")
 for _, bad in ipairs({ "", "garbage", "1e9", "123\n456" }) do
     files[HB] = bad

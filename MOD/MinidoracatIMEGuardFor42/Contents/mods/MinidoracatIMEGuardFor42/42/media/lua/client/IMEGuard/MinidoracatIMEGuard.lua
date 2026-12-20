@@ -10,7 +10,7 @@ Java 之前就消失了。Kahlua 碰不到 user32，MOD 本身無法切換輸入
      工具讀它：0 → 把 PZ 視窗切到 en-US；1 → 切回玩家原本的輸入法。
   2.「玩家是不是按了關程序？」——見下方「正常退出」。
   3.「游標在視窗的哪裡、框裡的字變了沒？」——打字中才寫 caret.txt，見下方「組字顯示」。
-工具每 2 秒把 epoch 秒寫進同目錄 heartbeat.txt；進遊戲後讀 5 秒確認它有繼續更新，
+工具每 2 秒把 epoch 秒寫進同目錄 heartbeat.txt；進遊戲後讀 8 秒確認它有繼續更新，
 沒有就在左上角提醒（見下方「沒偵測到工具的提醒」）。Mac／Linux 沒有這個問題也沒有工具，整段不跑。
 【邊界】訊號名稱相對於本次快取的 MOD 儲存空間。只寫變動與失敗補送，不搬移上局的旗標。
 ]]
@@ -21,7 +21,9 @@ local STATE_FILE = DIR .. "state.txt"
 local EXIT_FILE = DIR .. "exiting.txt"
 local HEARTBEAT_FILE = DIR .. "heartbeat.txt"
 local HEARTBEAT_MAX_AGE = 10 -- 秒；工具每 2 秒寫一次
-local PROBE_READS = 5 -- 進場後要讀滿幾個不同的秒才判定沒有工具
+-- 進場後要讀滿幾個不同的秒才判定沒有工具。要看到兩筆晚於進場那一秒的心跳，最慢得等 1 + 2 個間隔（間隔是 2 秒
+-- 加上工具的喚醒延遲）：5 次只剛好夠理想時序，2026-12-20 實機開著工具也閃了一下卡片。
+local PROBE_READS = 8
 local WINDOWS = isSystemWindows()
 
 local root = getMyDocumentFolder() .. "/mod_storage/minidoracatimeguardfor42/"
