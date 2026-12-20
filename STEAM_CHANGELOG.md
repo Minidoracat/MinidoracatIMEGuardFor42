@@ -1,25 +1,35 @@
-[h1]Minidoracat IME Guard for B42 42.23.0-0.3.2[/h1]
-[i]2026-12-15[/i]
+[h1]Minidoracat IME Guard for B42 42.23.0-0.4.0[/h1]
+[i]2026-12-20[/i]
 [b]English summary[/b]
 [list]
-[*] For game 42.23.0 or later, update both the mod and the companion tool. Download pz-ime-guard-0.3.2.exe from GitHub Releases.
-[*] If you still play 42.22, keep the previous mod and tool 0.3.1. The new versions require 42.23.0 or later.
-[*] On 42.23, an outdated tool can leave you unable to switch back to your IME. The mod now warns you when it cannot detect the tool.
-[*] Game windows with separate cache folders are now paired independently. The tool also includes the 0.3.1 fix for other windows with the same title.
-[*] If the tool stops while you type, restarting it and switching back to the game clears the frozen composition window even with composition display off.
+[*] You can now install, update or uninstall the companion tool by pasting one line into PowerShell. The line is on the Workshop page; downloading the exe by hand still works.
+[*] Players in mainland China who cannot reach GitHub can install from a mirror. With a Simplified Chinese interface, the tool's update notice opens the mirror (needs tool 0.4.0).
+[*] The "companion tool not detected" reminder is now a small card in the top-left corner instead of yellow text over your character, and you can turn it off.
+[*] The reminder no longer appears on Mac or Linux, and no longer shows up by mistake when loading into the world stutters for a long time.
 [/list]
-需要遊戲 42.23.0 以上。還在玩 42.22 的玩家請保留舊版 MOD 和 0.3.1 工具，不要升級。
-遊戲升到 42.23 後，MOD 和配套工具都要更新。請到 GitHub Releases 下載 pz-ime-guard-0.3.2.exe 並執行；舊工具還開著時，新版會自動接手。
+配套工具有新版 0.4.0。想裝或更新工具，最簡單是在 PowerShell 貼上工作坊頁面的那一行指令；之前手動下載 exe 的玩家也可以照舊下載新版執行。
+
+[h3]✨ 新增[/h3]
+[list]
+[*] [b]配套工具可以用一行指令安裝[/b]：在 PowerShell 貼上工作坊頁面的那一行，選單就能安裝、更新、開關「登入 Windows 時自動啟動」或解除安裝。下載的檔案會自動驗證，更新時也會先請開著的舊版結束；選單有繁中、簡中、英文、日文、韓文。
+[list]
+[*] 手動下載 exe 的方式照舊可用。
+[/list]
+[*] [b]打不開 GitHub 的中國大陸玩家多了鏡像可以安裝和更新[/b]：簡體中文的工作坊頁面改附鏡像的指令；簡體中文介面的工具提示有新版時，也改開鏡像的下載頁（要先更新到這一版的工具）。
+[/list]
 
 [h3]🔄 變更[/h3]
 [list]
-[*] [b]只支援 42.23.0 以上的遊戲[/b]：本 MOD 在 42.22 會顯示無法啟用，新工具也不會守 42.22 的遊戲。
+[*] [b]「沒有偵測到配套工具」的提醒改成左上角的小卡片，可以選擇不再提醒[/b]：只有用中文、日文或韓文輸入法打字才需要工具，用不到的玩家可以關掉。
+[list]
+[*] 看滿 5 秒或按「知道了」就算提醒過，之後不再出現；沒人碰 15 秒自動收起，滑鼠停在卡片上會暫停。
+[*] 勾「不再提醒」就永遠不提醒，之後可到「選項 > 模組」重新打開。
+[*] 新版 MOD 需要新版工具時，會再提醒一次。
+[/list]
+[*] [b]Mac 和 Linux 不再出現這個提醒[/b]：輸入法吃掉按鍵的問題只發生在 Windows，那兩個系統本來就不需要工具。
 [/list]
 
 [h3]🔧 修正[/h3]
 [list]
-[*] [b]升到 42.23 後，打字不會切回輸入法（或移動鍵又被輸入法吃掉），卻沒有任何提醒[/b]：請更新到 0.3.2 工具。換用新 MOD 但還開著舊工具時，進入世界會提醒「未偵測到配套工具」；新工具只認這一局送來的訊號，上一局的紀錄不再算作已連線。
-[*] [b]同時開多個遊戲視窗時切錯輸入法[/b]：使用不同資料夾的遊戲各自配對。兩個遊戲共用同一資料夾時，請全部關閉後只開一個。
-[*] [b]重開工具後，第一個字會閃出舊的組字視窗[/b]：打字途中工具被強制結束時，重新開啟工具並切回遊戲，就會清掉殘留的視窗，即使已關閉組字顯示也一樣。
-[*] [b]有同名視窗時，小燈一直是灰色[/b]：工具會認出你正在操作的遊戲視窗。這項修正已隨 0.3.1 工具推出，從 0.3.0 升級的玩家也會取得。
+[*] [b]進場卡頓超過 5 秒時，明明開著工具卻可能提醒「沒有偵測到配套工具」[/b]：現在只算真的在檢查的時間，卡多久都不影響。
 [/list]
