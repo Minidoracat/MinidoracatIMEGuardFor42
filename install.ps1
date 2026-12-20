@@ -1,6 +1,6 @@
 # Minidoracat IME Guard（MinidoracatIMEGuardFor42）配套工具 pz-ime-guard 的安裝選單。在一般 PowerShell（不需要系統管理員）貼上：
 #   irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex
-#   中國大陸：irm https://imeguard.minidoracat.com/install.ps1 | iex
+#   中國大陸：irm https://imeguard.pages.dev | iex
 # 不開選單直接安裝或更新：& ([scriptblock]::Create((irm <同一個網址>))) -NoMenu；解除安裝改帶 -Uninstall。
 # 兩個指令都讀 main 上的這份，推上 main 就上線：先跑 tests/install_test.py 與 tests/mirror_test.mjs。
 param([switch]$NoMenu, [switch]$Uninstall)

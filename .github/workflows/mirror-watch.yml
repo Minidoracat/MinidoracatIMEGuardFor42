@@ -1,4 +1,4 @@
-# 每 30 分鐘檢查中國鏡像（mirror/_worker.js，Cloudflare Pages 專案 minidoracat-imeguard）的兩個網址：
+# 每 30 分鐘檢查中國鏡像（mirror/_worker.js，Cloudflare Pages 專案 imeguard）：
 # 最新版 tag 要和 GitHub 一致、安裝腳本完整且換上了自己的網域、最新 exe 拿得到。
 # 隔一分鐘重查仍有問題才開 mirror-down issue（已開著就不重複開），恢復後自動關。workflow 本身不因鏡像壞掉而失敗。
 # GitHub 會停用 60 天沒有 repo 活動的排程 workflow：停用時到 Actions 頁重新啟用。
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mirrors:
-        description: "要檢查的網址（空白分隔，留空＝兩個正式網址）；試射開 issue 用 https://example.invalid"
+        description: "要檢查的網址（空白分隔，留空＝正式網址）；試射開 issue 用 https://example.invalid"
         required: false
         default: ""
 
@@ -35,7 +35,7 @@ jobs:
         run: |
           set -u +e  # 檢查本身的失敗只記成問題；gh 的失敗各自 exit 1，免得重複開 issue
           GITHUB_REPO_URL="https://github.com/$GH_REPO"
-          MIRRORS="${INPUT_MIRRORS:-https://imeguard.minidoracat.com https://minidoracat-imeguard.pages.dev}"
+          MIRRORS="${INPUT_MIRRORS:-https://imeguard.pages.dev}"
           curl() { command curl -A "minidoracat-imeguard-mirror-watch/1" "$@"; }  # Cloudflare 會擋部分預設 User-Agent
           TAG_RE='/releases/tag/(v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}-([0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}))$'
 
@@ -50,10 +50,11 @@ jobs:
             tag=$(latest_tag "$base")
             if [ -z "$tag" ]; then echo "$base/releases/latest 沒有轉到 /releases/tag/<tag>"; return; fi
             if [ -n "$GH_TAG" ] && [ "$tag" != "$GH_TAG" ]; then echo "$base 的最新版是 $tag，GitHub 是 $GH_TAG"; fi
-            script=$(curl -fsS --max-time 20 "$base/install.ps1") || { echo "$base/install.ps1 下載失敗"; script=""; }
+            # 照玩家貼的 irm <網域> | iex 取：根目錄只對帶 PowerShell/ 的 User-Agent 給腳本（後面的 -A 蓋過 curl() 的）
+            script=$(curl -fsS --max-time 20 -A "WindowsPowerShell/5.1 (mirror-watch)" "$base/") || { echo "$base/ 給 PowerShell 的腳本下載失敗"; script=""; }
             if [ -n "$script" ]; then
-              [ "$(printf '%s\n' "$script" | tail -n 1)" = "# MinidoracatIMEGuardFor42 install.ps1 EOF" ] || echo "$base/install.ps1 不完整（最後一行不是檔尾標記）"
-              printf '%s\n' "$script" | grep -qxF "\$Mirror = \"$base\"" || echo "$base/install.ps1 的 \$Mirror 沒換成 $base"
+              [ "$(printf '%s\n' "$script" | tail -n 1)" = "# MinidoracatIMEGuardFor42 install.ps1 EOF" ] || echo "$base/ 的腳本不完整（最後一行不是檔尾標記）"
+              printf '%s\n' "$script" | grep -qxF "\$Mirror = \"$base\"" || echo "$base/ 的腳本 \$Mirror 沒換成 $base"
             fi
             ver=${tag#*-}
             code=$(curl -sSI --max-time 30 "$base/releases/download/$tag/pz-ime-guard-$ver.exe" | tr -d '\r' | awk 'NR==1 {print $2}')

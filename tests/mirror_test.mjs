@@ -28,9 +28,9 @@ globalThis.caches = { default: {
     store.set(k.url, { response, expires: now + seconds * 1000 });
   },
 } };
-const ask = async (path, method = "GET", host = "m.example") => {
+const ask = async (path, method = "GET", host = "m.example", ua = "") => {
   calls = [];
-  const r = await worker.fetch(new Request(`https://${host}${path}`, { method }), {}, { waitUntil: (p) => pending.push(p) });
+  const r = await worker.fetch(new Request(`https://${host}${path}`, { method, headers: ua ? { "User-Agent": ua } : {} }), {}, { waitUntil: (p) => pending.push(p) });
   await Promise.all(pending.splice(0));
   return r;
 };
@@ -76,6 +76,14 @@ for (const [method, host] of [["GET", "m.example"], ["GET", "m.example"], ["HEAD
   assert.deepEqual(calls.map(([url]) => url), [`${CONTENTS}/install.ps1?ref=main&t=${now}`]);
   assert.equal(calls[0][1].cache, "no-store");
   assert.equal(calls[0][1].headers.Accept, "application/vnd.github.raw+json");
+}
+// 根目錄：Windows PowerShell 5.1 與 pwsh 7 的 irm 拿到同一份腳本（文件的短指令 irm <網域> | iex）
+for (const ua of ["Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-TW) WindowsPowerShell/5.1.26100.7462",
+  "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26100; zh-TW) PowerShell/7.5.4"]) {
+  upstream = () => new Response(real);
+  const r = await ask("/", "GET", "m.example", ua);
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), real.replace('$Mirror = ""', '$Mirror = "https://m.example"'));
 }
 // Contents API 拒絕或限流時才退 Raw
 for (const status of [403, 429]) {
@@ -137,16 +145,19 @@ assert.equal(calls.length, 0);
 now++;
 assert.equal((await ask("/releases/latest")).headers.get("Location"), "/releases/tag/v42.23.1-0.3.3");
 assert.equal(calls.length, 1);
-r = await ask("/");
-assert.equal(r.status, 302);
-assert.equal(r.headers.get("Location"), "/releases/latest");
+// 瀏覽器開根目錄轉到下載頁
+for (const ua of ["", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36"]) {
+  r = await ask("/", "GET", "m.example", ua);
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get("Location"), "/releases/latest");
+}
 
 // 下載頁：一行指令用請求的網域，兩個連結指向同一版的 exe 與 .sha256，不連上游
 r = await ask(`/releases/tag/${T}`, "GET", "imeguard.example");
 assert.equal(r.status, 200);
 assert.equal(calls.length, 0);
 const html = await r.text();
-assert.ok(html.includes("irm https://imeguard.example/install.ps1 | iex"));
+assert.ok(html.includes("irm https://imeguard.example | iex"));
 assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((x) => x[1]),
   [`/releases/download/${T}/pz-ime-guard-0.3.2.exe`, `/releases/download/${T}/pz-ime-guard-0.3.2.exe.sha256`]);
 

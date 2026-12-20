@@ -93,7 +93,7 @@ jobs:
           $section += "**只訂閱 MOD 不會有效果**，請下載下方 Assets 的 ``$env:EXE_NAME`` 執行。舊版還開著時直接開新版即可：新版會請舊版退出後接手（0.1.4 以前的舊版做不到，會提示你先從系統匣結束）。"
           # 單引號字串：反引號照原樣輸出成 Markdown 行內程式碼
           $section += '也可以在 PowerShell 貼上這一行，用選單安裝、更新或解除安裝：`irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex`'
-          $section += '中國大陸改用鏡像：`irm https://imeguard.minidoracat.com/install.ps1 | iex`'
+          $section += '中國大陸改用鏡像：`irm https://imeguard.pages.dev | iex`'
           if ($signed) { $section += "exe 已由 SignPath Foundation 簽章（發行者顯示 SignPath Foundation）。" }
           else { $section += "exe 未簽章，SmartScreen 出現時按「其他資訊 → 仍要執行」。" }
           Set-Content -Path release-notes.md -Encoding utf8 -Value ($section -join "`n")

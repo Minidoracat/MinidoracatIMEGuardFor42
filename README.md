@@ -21,10 +21,10 @@ Windows 上只要中文／日文／韓文輸入法處於組字模式，按下的
    irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex
    ```
 
-   中國大陸打不開 GitHub 時改用鏡像（鏡像網域也打不開就把網址換成 `https://minidoracat-imeguard.pages.dev/install.ps1`）：
+   中國大陸打不開 GitHub 時改用鏡像：
 
    ```powershell
-   irm https://imeguard.minidoracat.com/install.ps1 | iex
+   irm https://imeguard.pages.dev | iex
    ```
 
    - 選單選 `[1]` 會下載最新版、驗證 SHA-256、裝到 `%LOCALAPPDATA%\Programs\pz-ime-guard\` 並啟動；第一次安裝會問要不要登入 Windows 時自動啟動。之後要更新、開關自動啟動或解除安裝，再貼同一行。舊版工具還開著也沒關係，選單會請它結束再換新。
@@ -78,7 +78,7 @@ Windows 上只要中文／日文／韓文輸入法處於組字模式，按下的
 - 一般啟動不用參數。預設快取為 `%USERPROFILE%\Zomboid`，訊號目錄是其下的 `mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard`，設定仍留在 `Lua\MinidoracatIMEGuard`，不用搬檔。只支援 42.23.0 以後的遊戲；42.22 以前的遊戲不會配對。
 - 自訂快取／隔離測試：請用本機磁碟的絕對路徑，不用網路磁碟、目錄連結或相對路徑。若遊戲帶 `-cachedir="D:\PZ Test"`，工具指定 `pz-ime-guard.exe --state-dir "D:\PZ Test\mod_storage\minidoracatimeguardfor42\MinidoracatIMEGuard"`（完整目錄，不會改讀另一個目錄）。每份工具使用自己的設定，不接管預設實例、不改開機捷徑，由啟動者結束。鍵盤仍是共用資源，送鍵測試須事先取得使用者授權並暫停既有工具。
 - 閘門（提交前都要綠）：`uv run scripts/verify_mod.py`、`lua scripts/smoke_harness.lua`，以及工具的 `cargo build --release`、`cargo test --release`（`--manifest-path tools/pz-ime-guard/Cargo.toml`；exe 執行中時 link 會失敗，先關掉）
-- 安裝指令：`install.ps1` 推上 main 就上線（兩個指令都讀 main 上的這份），推之前跑 `uv run tests/install_test.py`（本機假 GitHub，用 Windows PowerShell 與 pwsh 真跑）。中國鏡像 `mirror/_worker.js` 是 Cloudflare Pages 專案 `minidoracat-imeguard`，改完跑 `node tests/mirror_test.mjs`，再由維護者手動部署（部署金鑰不放 GitHub）；`.github/workflows/mirror-watch.yml` 每 30 分鐘檢查兩個鏡像網址，壞了開 `mirror-down` issue
+- 安裝指令：`install.ps1` 推上 main 就上線（兩個指令都讀 main 上的這份），推之前跑 `uv run tests/install_test.py`（本機假 GitHub，用 Windows PowerShell 與 pwsh 真跑）。中國鏡像 `mirror/_worker.js` 是 Cloudflare Pages 專案 `imeguard`，改完跑 `node tests/mirror_test.mjs`，再由維護者手動部署（部署金鑰不放 GitHub）；`.github/workflows/mirror-watch.yml` 每 30 分鐘檢查鏡像，壞了開 `mirror-down` issue
 - `link_workshop.bat`／`PZ_Test.bat`／`Publish_Workshop.bat` 用法同家族其他 MOD
 
 ## 版本

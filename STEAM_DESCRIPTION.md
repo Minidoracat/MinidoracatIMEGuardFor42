@@ -23,7 +23,7 @@
 [*] 系統匣出現鍵帽圖示後開遊戲，打字時會自動切換。
 [/olist]
 🔁 [b]更新、開關登入自動啟動或解除安裝：[/b]再貼同一行。
-🌏 [b]中國大陸打不開 GitHub：[/b]改用鏡像 [code]irm https://imeguard.minidoracat.com/install.ps1 | iex[/code]
+🌏 [b]中國大陸打不開 GitHub：[/b]改用鏡像 [code]irm https://imeguard.pages.dev | iex[/code]
 📥 [b]不想用指令：[/b]到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載 pz-ime-guard 並執行；第一次會跳 SmartScreen，點「其他資訊 → 仍要執行」。
 🎬 [b]介紹影片：[/b][url=https://youtu.be/RGuE1GUEs9I]https://youtu.be/RGuE1GUEs9I[/url]
 

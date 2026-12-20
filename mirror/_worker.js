@@ -1,9 +1,9 @@
-// pz-ime-guard 鏡像：給連不上 GitHub 的地區（中國大陸）。Cloudflare Pages 專案 minidoracat-imeguard（advanced mode），
-// 網址 https://imeguard.minidoracat.com 與 https://minidoracat-imeguard.pages.dev。只轉發本 repo 的 install.ps1 與 Releases 的
+// pz-ime-guard 鏡像：給連不上 GitHub 的地區（中國大陸）。Cloudflare Pages 專案 imeguard（advanced mode），
+// 網址 https://imeguard.pages.dev，文件寫的指令是 irm https://imeguard.pages.dev | iex。只轉發本 repo 的 install.ps1 與 Releases 的
 // pz-ime-guard-<版本>.exe 和 .sha256，網址形狀和 github.com 相同（/releases/latest 轉址到 /releases/tag/<tag>），
 // install.ps1 讀 GitHub 的寫法可以直接用。白名單以外一律 404、不連上游：不能被當成通用代理。
 // 改完跑 node tests/mirror_test.mjs，再由維護者手動部署（部署金鑰不放 GitHub）：
-//   npx wrangler pages deploy mirror --project-name minidoracat-imeguard --branch main
+//   npx wrangler pages deploy mirror --project-name imeguard --branch main
 const GH = "https://github.com/Minidoracat/MinidoracatIMEGuardFor42";
 const RAW = "https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main";
 const CONTENTS = "https://api.github.com/repos/Minidoracat/MinidoracatIMEGuardFor42/contents";
@@ -65,7 +65,7 @@ function page(tag, version, origin) {
   const html = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>pz-ime-guard ${version}</title>`
     + `<body style="font:16px/1.8 system-ui,sans-serif;margin:2em;max-width:46em"><h1>pz-ime-guard ${version}</h1>`
     + `<p>Minidoracat IME Guard 的配套工具。在 PowerShell（不需要管理员）粘贴下面这一行，会自动下载、校验 SHA-256 并安装或更新：</p>`
-    + `<pre style="padding:.6em;border:1px solid #8888;overflow-x:auto">irm ${origin}/install.ps1 | iex</pre>`
+    + `<pre style="padding:.6em;border:1px solid #8888;overflow-x:auto">irm ${origin} | iex</pre>`
     + `<p>手动下载：<a href="/releases/download/${tag}/${file}">${file}</a> · <a href="/releases/download/${tag}/${file}.sha256">${file}.sha256</a><br>`
     + `手动下载的 exe 第一次运行会出现 SmartScreen 提示，点「更多信息 → 仍要运行」。</p>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff" } });
@@ -77,11 +77,13 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     let m;
-    if (path === "/") return new Response(null, { status: 302, headers: { Location: "/releases/latest" } });
+    // 根目錄：PowerShell 的 irm（5.1 與 7 的 User-Agent 都帶 PowerShell/）拿腳本，讓指令短到 irm <網域> | iex；瀏覽器轉到下載頁
+    const wantsScript = path === "/install.ps1" || (path === "/" && /PowerShell\//.test(request.headers.get("User-Agent") ?? ""));
+    if (path === "/" && !wantsScript) return new Response(null, { status: 302, headers: { Location: "/releases/latest" } });
     if (path === "/releases/latest") return latest(request, ctx);
     if ((m = ASSET.exec(path))) return relay(`${GH}/releases/download/${m[1]}/${m[3]}`, request.method);
     const tag = PAGE.exec(path);
-    if (path !== "/install.ps1" && !tag) return text(404, "Not Found");
+    if (!wantsScript && !tag) return text(404, "Not Found");
     // 網域會寫進被執行的腳本與頁面上的指令：只收一般主機名，固定 https、不帶埠號
     if (!/^[a-z0-9.-]+$/.test(url.hostname)) return text(400, "Bad Host");
     const origin = "https://" + url.hostname;

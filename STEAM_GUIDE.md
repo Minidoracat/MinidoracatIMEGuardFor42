@@ -161,8 +161,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [/list]
 [h3]中國大陸打不開 GitHub，下載不了工具？[/h3]
 [list]
-[*] 改用鏡像，一樣在 PowerShell 貼上這一行：[code]irm https://imeguard.minidoracat.com/install.ps1 | iex[/code]
-[*] 鏡像網址也打不開時換備用地址：[code]irm https://minidoracat-imeguard.pages.dev/install.ps1 | iex[/code]
+[*] 改用鏡像，一樣在 PowerShell 貼上這一行：[code]irm https://imeguard.pages.dev | iex[/code]
 [*] 工具提示有新版時：簡體中文介面的新版工具會開鏡像的下載頁；舊版開的是 GitHub，請改用上面的指令更新。
 [*] 想手動下載的話，先用 [url=https://steampp.net/]Watt Toolkit[/url]（免費、開源）：左側「网络加速」勾選「GitHub」，按「启动加速」，再打開 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載。
 [/list]

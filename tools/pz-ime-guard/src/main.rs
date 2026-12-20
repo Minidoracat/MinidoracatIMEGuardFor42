@@ -1160,9 +1160,9 @@ fn pump_messages() {
 
 const RELEASES_API: &str = "https://api.github.com/repos/Minidoracat/MinidoracatIMEGuardFor42/releases/latest";
 const RELEASES_PAGE: &str = "https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest";
-/// 簡中介面開中國鏡像的下載頁（mirror/_worker.js；中國大陸常打不開 github.com）。寫進已發出去的 exe，
-/// 所以用日後能改指向的自訂網域，不用綁死專案名的 pages.dev
-const MIRROR_PAGE: &str = "https://imeguard.minidoracat.com/releases/latest";
+/// 簡中介面開中國鏡像的下載頁（mirror/_worker.js；中國大陸常打不開 github.com）。寫進已發出去的 exe：
+/// Pages 專案 imeguard 不能刪也不能改名
+const MIRROR_PAGE: &str = "https://imeguard.pages.dev/releases/latest";
 const UPDATE_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// settings.txt 每行 `key=0|1`；缺檔／缺行＝開。存檔時整檔重寫（只有三個 key）。

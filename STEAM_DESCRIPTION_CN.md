@@ -19,11 +19,11 @@
 [olist]
 [*] 订阅并启用本 MOD。
 [*] 打开 PowerShell（普通窗口，不需要管理员），粘贴这一行按 Enter，菜单选 [1] 安装并启动。
-[code]irm https://imeguard.minidoracat.com/install.ps1 | iex[/code]
+[code]irm https://imeguard.pages.dev | iex[/code]
 [*] 系统托盘出现键帽图标后再开游戏，打字时会自动切换。
 [/olist]
 🔁 [b]更新、开关登录自动启动或卸载：[/b]再粘贴同一行。
-🌐 [b]镜像打不开：[/b]换成备用地址 [code]irm https://minidoracat-imeguard.pages.dev/install.ps1 | iex[/code]；能打开 GitHub 的话也可以用 [code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
+🌐 [b]镜像打不开：[/b]能打开 GitHub 的话改用 [code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
 📥 [b]不想用命令：[/b]到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下载 pz-ime-guard 并运行（打不开可先用 [url=https://steampp.net/]Watt Toolkit[/url] 在「网络加速」勾选 GitHub 并点「启动加速」）；第一次运行会弹出 SmartScreen，点「更多信息 → 仍要运行」。
 🎬 [b]介绍视频：[/b][url=https://www.bilibili.com/video/BV15Hpb6wEYf]https://www.bilibili.com/video/BV15Hpb6wEYf[/url]
 
