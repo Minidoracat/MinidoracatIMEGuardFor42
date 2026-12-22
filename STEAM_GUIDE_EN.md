@@ -48,8 +48,9 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3802890539
 [*] [b]Use another one[/b]: click a search field or the multiplayer chat box, hold Win and press Space until the IME you want is selected, then let go (one press does not switch). It is remembered after that.
 [/list]
 [h3]See what you are composing (experimental)[/h3]
+{{img:compose-en.gif}}
+[i]Typing 包帯 (bandage): the text you haven't committed yet and the candidates show next to the text caret, and go away when you commit, delete everything or cancel.[/i]
 [list]
-[*] [b]What it does[/b]: the IME's own small composition window and candidate list appear at the text caret, so you no longer type blind; it goes away when you commit, delete everything or cancel.
 [*] [b]Works with[/b]: Traditional Chinese, Simplified Chinese and Japanese IMEs. Tested with Microsoft Bopomofo, Microsoft Pinyin and Microsoft Japanese IME; other IMEs for these languages (Cangjie, Quick, Sogou Pinyin, Google Japanese Input…) are enabled too but not verified.
 [*] [b]Off for[/b]: Korean IMEs showed no effect in testing and stay off; automatic switching still works with them.
 [*] [b]Can't see the composition or candidates[/b]: update both the mod and the tool, then check that this option is ticked in the right-click menu. If it still doesn't show in fullscreen, try windowed or borderless mode.

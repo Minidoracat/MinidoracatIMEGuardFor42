@@ -1,8 +1,8 @@
 [b]移動鍵不再被輸入法吃掉，打字時又自動切回輸入法。[/b]
 只訂閱沒有效果，還要貼一行指令裝 Windows 小工具。
 
-[img]https://images.steamusercontent.com/ugc/13229006056779310427/F9F0294BB83C7FE3A3356CD33560F7AEA7938972/[/img]
-[i]多人聊天打完「你好」，角色馬上就能走。[/i] ▶ [url=https://youtu.be/RGuE1GUEs9I]看宣傳片[/url]
+[img]https://images.steamusercontent.com/ugc/13498628904121553441/BC1B0B2E919080C772AF562B90CBDFD5528D30A6/[/img]
+[i]多人聊天打完「大家好」，角色馬上就能走。[/i] ▶ [url=https://youtu.be/RGuE1GUEs9I]看宣傳片[/url]
 
 必裝：自己的 Windows 電腦裝小工具 pz-ime-guard（第 2 步）｜單人、多人都能用，伺服器只要啟用本 MOD｜中途加入、移除都可以
 
@@ -11,11 +11,12 @@
 沒在打字時換成一般鍵盤（優先英文），WASD、Shift 跑步、空白鍵和 E 不再被輸入法攔走。
 
 [h3]要打字就自動切回來[/h3]
-[img]https://images.steamusercontent.com/ugc/13599427034577962270/59D952332E7A5BCA3720C55E841F071AD06A3A80/[/img]
+[img]https://images.steamusercontent.com/ugc/10097723000638779167/E154122ED7C15DED4ECAA59EB2E7993E287CC601/[/img]
 點進搜尋、命名欄或多人聊天，就換回你上次在遊戲裡用的輸入法；離開又換成一般鍵盤。
 
 [h3]看得到正在打的字[/h3]
-用中文或日文輸入法時，游標旁會顯示還沒送出的字和候選字（實驗性，已實測微軟注音、拼音和日文輸入法）。
+[img]https://images.steamusercontent.com/ugc/11818934908723602481/44F89825E42182ECF01D40C20D7BF766EF4465F0/[/img]
+打中文或日文時，還沒送出的字和候選字就顯示在游標旁（實驗性，已實測微軟注音、拼音和日文輸入法）。
 
 [h2]🚀 怎麼開始[/h2]
 [olist]

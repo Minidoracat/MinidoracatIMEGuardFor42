@@ -1,8 +1,8 @@
 [b]移动键不再被输入法吃掉，打字时又自动切回输入法。[/b]
 只订阅没有效果，还要粘贴一行命令装 Windows 小工具。
 
-[img]https://images.steamusercontent.com/ugc/13229006056779310427/F9F0294BB83C7FE3A3356CD33560F7AEA7938972/[/img]
-[i]多人聊天打完「你好」，角色马上就能走。[/i] ▶ [url=https://www.bilibili.com/video/BV15Hpb6wEYf]看宣传片[/url]
+[img]https://images.steamusercontent.com/ugc/13498628904121553441/BC1B0B2E919080C772AF562B90CBDFD5528D30A6/[/img]
+[i]多人聊天打完「大家好」，角色马上就能走。[/i] ▶ [url=https://www.bilibili.com/video/BV15Hpb6wEYf]看宣传片[/url]
 
 必装：自己的 Windows 电脑装小工具 pz-ime-guard（第 2 步）｜单人、多人都能用，服务器只要启用本 MOD｜中途加入、移除都可以
 
@@ -11,11 +11,12 @@
 没在打字时换成普通键盘（优先英语），WASD、Shift 跑步、空格键和 E 不再被输入法拦走。
 
 [h3]要打字就自动切回来[/h3]
-[img]https://images.steamusercontent.com/ugc/13599427034577962270/59D952332E7A5BCA3720C55E841F071AD06A3A80/[/img]
+[img]https://images.steamusercontent.com/ugc/10097723000638779167/E154122ED7C15DED4ECAA59EB2E7993E287CC601/[/img]
 点进搜索、命名栏或多人聊天，就换回你上次在游戏里用的输入法；离开又换成普通键盘。
 
 [h3]看得到正在打的字[/h3]
-用中文或日文输入法时，光标旁会显示还没上屏的字和候选字（实验性，已实测微软拼音、注音和日文输入法）。
+[img]https://images.steamusercontent.com/ugc/11818934908723602481/44F89825E42182ECF01D40C20D7BF766EF4465F0/[/img]
+打中文或日文时，还没上屏的字和候选字就显示在光标旁（实验性，已实测微软拼音、注音和日文输入法）。
 
 [h2]🚀 怎么开始[/h2]
 [olist]

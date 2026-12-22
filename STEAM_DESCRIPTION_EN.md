@@ -11,11 +11,12 @@ Requires: the tool pz-ime-guard on your own Windows PC (step 2 below) | Singlepl
 While you are not typing, the game switches to a plain keyboard layout (English if you have it), so WASD, Shift, Space and E no longer vanish into the IME.
 
 [h3]Your IME is back when you type[/h3]
-[img]https://images.steamusercontent.com/ugc/16472263199815199485/9134068EC24CECA9427DDBC7E6C0DB30FDB260EB/[/img]
+[img]https://images.steamusercontent.com/ugc/12431931213946307471/D8A65F2CC1130FDD390CB2A12DADC523A08B7980/[/img]
 Click into a search field, a naming box or multiplayer chat and the last IME you used in the game comes back. Leave the box and you are on the plain layout again.
 
 [h3]See what you are typing[/h3]
-With a Chinese or Japanese IME, the text you have not committed yet and the candidate list show up next to the cursor (experimental; tested with Microsoft Bopomofo, Microsoft Pinyin and Microsoft Japanese IME).
+[img]https://images.steamusercontent.com/ugc/17979505421963206869/F0601644F8B5318D7C72723505A880E6C922E456/[/img]
+With a Chinese or Japanese IME, uncommitted text and the candidate list show up next to the cursor (experimental; tested with Microsoft Bopomofo, Microsoft Pinyin and Microsoft Japanese IME).
 
 [h2]🚀 Getting started[/h2]
 [olist]

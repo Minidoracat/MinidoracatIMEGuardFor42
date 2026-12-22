@@ -1,4 +1,5 @@
 youtube:bgYNjQxmhco
 gif/type-then-run-en.gif
 gif/search-box-en.gif
+gif/compose-en.gif
 en/01-tray-icon-en.jpg

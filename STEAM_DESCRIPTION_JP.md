@@ -11,10 +11,11 @@
 文字を打っていない間はIMEを使わないキーボード（英語を優先）に切り替えるので、WASD、Shift、スペース、EがIMEに取られません。
 
 [h3]文字を打つときは自動で戻る[/h3]
-[img]https://images.steamusercontent.com/ugc/16472263199815199485/9134068EC24CECA9427DDBC7E6C0DB30FDB260EB/[/img]
+[img]https://images.steamusercontent.com/ugc/12431931213946307471/D8A65F2CC1130FDD390CB2A12DADC523A08B7980/[/img]
 検索欄、名前の入力欄、マルチのチャットをクリックすると、ゲーム内で最後に使ったIMEに戻ります。欄を離れると通常のキーボードに切り替わります。
 
 [h3]入力中の文字が見える[/h3]
+[img]https://images.steamusercontent.com/ugc/17979505421963206869/F0601644F8B5318D7C72723505A880E6C922E456/[/img]
 日本語や中国語のIMEなら、確定前の文字と変換候補がカーソルの横に出ます（試験的な機能。Microsoft 日本語 IME、Microsoft 注音、Microsoft ピンインで確認済み）。
 
 [h2]🚀 はじめ方[/h2]
