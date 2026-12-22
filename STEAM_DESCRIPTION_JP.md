@@ -1,67 +1,47 @@
-[h1]⌨️ Minidoracat IME Guard[/h1]
-[h3]By Minidoracat[/h3]
+[b]移動キーがIMEに奪われなくなり、文字を打つときは自動でIMEに戻ります。[/b]
+サブスクライブだけでは効果がありません。Windows用の小さなツールも必要ですが、1行貼り付けるだけで入ります。
 
-[hr][/hr]
+[img]https://images.steamusercontent.com/ugc/18023670591107971229/B07B753A618AA68BDE397808C6E19691EC41F20E/[/img]
+[i]マルチのチャットに「こんにちは」と打ったら、すぐに歩き出せます。[/i] ▶ [url=https://youtu.be/p3kqWRNGraE]紹介動画を見る[/url]
 
-[b]⚠️ 2 つで 1 セットの MOD です。サブスクライブだけでは何も起きず、Windows 用の小さな連携ツールも必要です。[/b]
-プレイ中は英語キーボードに固定し、文字を打つときは元の IME に自動で戻します。
+必須：自分のWindows PCにツール pz-ime-guard（下の手順2）｜シングル・マルチ両対応。サーバー側はこのMODを有効にするだけ｜途中追加・削除どちらも可能
 
-[h2]📦 必要なもの[/h2]
-[list]
-[*] [b]この MOD[/b]：シングル・マルチ両対応です。マルチではサーバー側で有効にする必要があります。
-[*] [b]連携ツール pz-ime-guard[/b]：下の「使い方」にある 1 行のコマンドでインストールします。Windows 専用です。42.23 ではツールも更新してください。ワークショップで更新されるのは MOD だけです。
-[*] [b]対応バージョン：[/b]Build 42.23.0+
-[*] [b]途中追加・削除：[/b]どちらも可能
-[*] [b]対応言語：[/b]繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の問題はお知らせください）
-[/list]
+[h2]✨ 3つのポイント[/h2]
+[h3]WASDがちゃんと効く[/h3]
+文字を打っていない間はIMEを使わないキーボード（英語を優先）に切り替えるので、WASD、Shift、スペース、EがIMEに取られません。
 
-[h2]🚀 使い方[/h2]
+[h3]文字を打つときは自動で戻る[/h3]
+[img]https://images.steamusercontent.com/ugc/16472263199815199485/9134068EC24CECA9427DDBC7E6C0DB30FDB260EB/[/img]
+検索欄、名前の入力欄、マルチのチャットをクリックすると、ゲーム内で最後に使ったIMEに戻ります。欄を離れると通常のキーボードに切り替わります。
+
+[h3]入力中の文字が見える[/h3]
+日本語や中国語のIMEなら、確定前の文字と変換候補がカーソルの横に出ます（試験的な機能。Microsoft 日本語 IME、Microsoft 注音、Microsoft ピンインで確認済み）。
+
+[h2]🚀 はじめ方[/h2]
 [olist]
-[*] この MOD をサブスクライブして有効にします。
-[*] PowerShell を開き（通常のウィンドウで OK、管理者は不要）、次の 1 行を貼り付けて Enter を押し、メニューで [1] を選ぶとインストールして起動します。
+[*] [b]MODを有効にする：[/b]サブスクライブしたら、ゲームのMOD一覧でチェックを入れます
+[*] [b]ツールを入れる：[/b]「スタート」からPowerShellを開き（管理者としては開かないでください）、次の1行を貼り付けてEnterを押し、メニューで1を選びます
 [code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
-[*] タスクトレイにキーキャップのアイコンが出たら、ゲームを起動します。
+[*] [b]ゲームを起動する：[/b]画面右下の通知領域にキーキャップのアイコンが出てから起動します
 [/olist]
-🔁 [b]更新・サインイン時の自動実行の切り替え・アンインストール：[/b]同じ 1 行をもう一度貼り付けます。
-📥 [b]コマンドを使いたくない場合：[/b][url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] から pz-ime-guard をダウンロードして実行します。初回は SmartScreen が出るので「詳細情報 → 実行」を選びます。
-🎬 [b]紹介動画：[/b][url=https://youtu.be/p3kqWRNGraE]https://youtu.be/p3kqWRNGraE[/url]
 
-[h2]✨ 主な機能[/h2]
-[list]
-[*] [b]プレイ中は英語配列[/b]：移動や操作のキーが IME に奪われません。
-[*] [b]入力時は IME に復帰[/b]：チャット・検索・名前入力欄で、最後に使った IME に戻ります。
-[*] [b]日中韓の IME に対応[/b]：日本語・中国語・韓国語の IME を保護し、通常の配列には関与しません。
-[*] [b]離れたら元に戻す[/b]：ゲームを離れるとデスクトップの IME を復元します。
-[*] [b]入力中の文字が見える[/b]（試験的）：日本語、繁体字中国語、簡体字中国語の IME で入力すると、カーソルの横に入力中の文字と候補が表示されます。Microsoft 日本語 IME、Microsoft 注音、Microsoft ピンインで確認済みです。同じ言語のほかの IME（Google 日本語入力など）でも有効になりますが、まだ検証できていません。
-[*] [b]トレイのランプ[/b]：色で現在の保護状態がひと目でわかります。
-[*] [b]自動起動と更新確認[/b]：Windows サインイン時の自動起動と、更新の自動確認ができます。
-[/list]
+[h2]❓ よくある質問[/h2]
+[b]このツールは安全ですか？[/b]ゲームへの注入もキー入力の読み取りもしません。[url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]ソースコードは公開[/url]していて、毎回 VirusTotal でスキャンしています。
+[b]コマンドを使わずに入れられますか？[/b]はい。[url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] から pz-ime-guard をダウンロードして実行します。SmartScreen で発行元が不明と出たら、ここからダウンロードしたものか確認し、「詳細情報 → 実行」を選んでください。ウイルス対策ソフトが脅威を検出したときは実行しないでください。
+[b]ツールの更新や削除はどうしますか？[/b]コマンドで入れた場合は、もう一度貼り付けて1で更新、3のあと y で削除します。自分でダウンロードした場合は、新しい版を実行すれば更新されます。削除は、自動起動をオフにしてツールを終了し、exeを消します。
+[b]「連携ツール pz-ime-guard が見つかりません」と出ますか？[/b]ツールが起動していないか、古いままです。起動するか、もう一度1行を貼り付けて1を選んでください。ワークショップではツールは更新されません。
+[b]アイコンのランプが赤いときは？[/b]切り替え先の通常のキーボードがありません。Windowsの設定で「英語（米国）」を追加してください。
 
-📖 [b]仕組み・ランプの色・よくある質問・既知の制限：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817844283]IME Guard Mod Guide: How It Works, FAQ & Known Limitations[/url]（英語）
+[h2]➕ ほかにもあります[/h2]
+ゲームを離れるとデスクトップのIMEに戻すよう試みる；ランプの色で動作状態がわかる；Windowsサインイン時の自動起動（任意）；ツールの更新を自動で確認；中国語や韓国語のIMEも自動で切り替え。
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817844283]詳しい説明：ランプの色、設定、既知の制限[/url]（英語）
 
-[h2]🔒 安全性とオープンソース[/h2]
-[list]
-[*] ソースコードは [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]GitHub[/url] で公開しています。
-[*] exe は毎回 GitHub Actions でビルドし、自動で VirusTotal に送信しています。
-[*] ゲームへのコード注入やキー入力の読み取りは一切しません。入力中は、IME に入力中の文字を描画するよう依頼するだけです。
-[/list]
+[h2]📦 任意MODと対応言語[/h2]
+対応言語：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の問題はお知らせください）
 
-[h2]🔗 Minidoracat の MOD 一覧[/h2]
-すべての MOD を[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全シリーズ コレクション[/url]にまとめています。必要なものを選んでサブスクライブしてください。
-作者のサーバー：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Minidoracat B42 PVE サーバー MOD コレクション[/url]（台湾ホスト・PVE 専用）。
-
-[h2]💬 不具合報告・交流[/h2]
-[list]
-[*] [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/issues]GitHub Issues[/url]
-[*] [url=https://discord.gg/Gur2V67]Discord[/url]
-[/list]
-
-[h2]☕ 作者を支援[/h2]
-役に立ったら、このページに 👍 と GitHub に ⭐ をお願いします。同じ IME 問題で困っている人に届きやすくなります。
-この MOD は今後もずっと無料、ソースは GitHub で公開しています。気に入ったらコーヒーを一杯おごってください。支援はサーバーと MOD 開発に使います。
-[url=https://ko-fi.com/minidoracat][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_kofi.png[/img][/url] [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_github.png[/img][/url]
-
-[b]#Minidoracat[/b]
+🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全シリーズ[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者のサーバーのMODコレクション[/url]（台湾ホスト・PVE 専用）
+💬 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/issues]不具合の報告（GitHub）[/url]｜[url=https://discord.gg/Gur2V67]Discord[/url]
+☕ 役に立ったら、このページで 👍 をお願いします。MODはずっと無料です。[url=https://ko-fi.com/minidoracat]コーヒーをおごる[/url]こともできます。
 
 Workshop ID: 3802890539
 Mod ID: MinidoracatIMEGuardFor42

@@ -1,67 +1,47 @@
-[h1]⌨️ Minidoracat IME Guard[/h1]
-[h3]By Minidoracat[/h3]
+[b]Your IME stops eating the movement keys, and comes back by itself when you type.[/b]
+Subscribing alone does nothing. You also need a small Windows tool, installed with one pasted line.
 
-[hr][/hr]
+[img]https://images.steamusercontent.com/ugc/18023670591107971229/B07B753A618AA68BDE397808C6E19691EC41F20E/[/img]
+[i]Say hello in multiplayer chat (Japanese IME shown), then walk off right away.[/i] ▶ [url=https://youtu.be/bgYNjQxmhco]Watch the trailer[/url]
 
-[b]⚠️ Two-part mod: subscribing alone does nothing. You also need the small Windows companion tool.[/b]
-It keeps PZ on an English keyboard while you play and switches back to your own IME when you type.
+Requires: the tool pz-ime-guard on your own Windows PC (step 2 below) | Singleplayer and multiplayer; the server only needs to enable the mod | Safe to add or remove mid-save
 
-[h2]📦 Requirements[/h2]
-[list]
-[*] [b]This mod[/b]: singleplayer and multiplayer; in multiplayer the server must enable it.
-[*] [b]Companion tool pz-ime-guard[/b]: install it with the one-line command under Quick start. Windows only. For 42.23, update the tool too. Workshop updates only the mod.
-[*] [b]Game version:[/b] Build 42.23.0+
-[*] [b]Add/remove mid-save:[/b] safe either way
-[*] [b]Languages:[/b] 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
-[/list]
+[h2]✨ Three highlights[/h2]
+[h3]WASD works again[/h3]
+While you are not typing, the game switches to a plain keyboard layout (English if you have it), so WASD, Shift, Space and E no longer vanish into the IME.
 
-[h2]🚀 Quick start[/h2]
+[h3]Your IME is back when you type[/h3]
+[img]https://images.steamusercontent.com/ugc/16472263199815199485/9134068EC24CECA9427DDBC7E6C0DB30FDB260EB/[/img]
+Click into a search field, a naming box or multiplayer chat and the last IME you used in the game comes back. Leave the box and you are on the plain layout again.
+
+[h3]See what you are typing[/h3]
+With a Chinese or Japanese IME, the text you have not committed yet and the candidate list show up next to the cursor (experimental; tested with Microsoft Bopomofo, Microsoft Pinyin and Microsoft Japanese IME).
+
+[h2]🚀 Getting started[/h2]
 [olist]
-[*] Subscribe to and enable this mod.
-[*] Open PowerShell (a normal window, no administrator needed), paste this line, press Enter and choose [1] to install and start the tool.
+[*] [b]Enable the mod:[/b] subscribe, then tick it in the game's mod list
+[*] [b]Install the tool:[/b] open PowerShell from Start (not as administrator), paste this line, press Enter and choose 1
 [code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
-[*] Once the keycap icon shows up in the system tray, start the game.
+[*] [b]Start the game:[/b] once the keycap icon shows up in the system tray at the bottom right
 [/olist]
-🔁 [b]Update, start at sign-in, uninstall:[/b] paste the same line again.
-📥 [b]Prefer not to run a command:[/b] download pz-ime-guard from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it. On first launch SmartScreen appears: click "More info → Run anyway".
-🎬 [b]Intro video:[/b] [url=https://youtu.be/bgYNjQxmhco]https://youtu.be/bgYNjQxmhco[/url]
 
-[h2]✨ Features[/h2]
-[list]
-[*] [b]English while you play[/b]: movement and action keys stop dying to the IME.
-[*] [b]Your IME when you type[/b]: chat, search and naming boxes bring back the last IME you used in PZ.
-[*] [b]Chinese, Japanese, Korean[/b]: guards CJK IMEs and leaves plain keyboard layouts alone.
-[*] [b]Restore on leave[/b]: your desktop IME comes back when you leave the game.
-[*] [b]See what you are composing[/b] (experimental): with a Traditional Chinese, Simplified Chinese or Japanese IME, the text you are composing and the candidate list show up next to the caret. Tested with Microsoft Bopomofo, Microsoft Pinyin and Microsoft Japanese IME; other IMEs for these languages are enabled too but not verified.
-[*] [b]Tray lamp[/b]: a colored lamp shows the guard state at a glance.
-[*] [b]Autostart and updates[/b]: optionally start with Windows, with automatic update checks.
-[/list]
+[h2]❓ Common questions[/h2]
+[b]Is the tool safe?[/b] It does not inject into the game or read your keystrokes. The [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]source code is public[/url] and every version is scanned on VirusTotal.
+[b]Can I download it instead of pasting a command?[/b] Yes, get pz-ime-guard from [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] and run it. If SmartScreen reports an unknown publisher, check that you got it from here, then click "More info → Run anyway". If your antivirus reports a threat, don't run it.
+[b]How do I update or remove the tool?[/b] Installed with the command: paste it again, then choose 1 to update, or 3 and y to remove. Downloaded by hand: run the new version to update. To remove it, turn off autostart, quit the tool, then delete the exe.
+[b]The game says "Companion tool pz-ime-guard not detected"?[/b] The tool is not running or is too old. Start it, or paste the line again and choose 1. The Workshop does not update the tool.
+[b]The icon has a red light?[/b] There is no plain keyboard layout to switch to. Add "English (United States)" in Windows settings.
 
-📖 [b]How it works, lamp colors, FAQ and known limitations:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817844283]IME Guard Mod Guide: How It Works, FAQ & Known Limitations[/url]
+[h2]➕ Also included[/h2]
+Tries to restore your desktop IME when you leave the game; a colored light shows what the tool is doing; optional start when you sign in to Windows; automatic checks for new versions of the tool; switches Chinese, Japanese and Korean IMEs.
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817844283]Full guide: light colors, settings and known limitations[/url]
 
-[h2]🔒 Safety and open source[/h2]
-[list]
-[*] Source code is public on [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]GitHub[/url].
-[*] Every exe is built by GitHub Actions and automatically scanned on VirusTotal.
-[*] No injection into the game, no reading your keystrokes; while you type it only asks the IME to draw the text being composed.
-[/list]
+[h2]📦 Optional mods and languages[/h2]
+Languages: 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
 
-[h2]🔗 More Minidoracat mods[/h2]
-All my mods are in the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat Mods for B42 collection[/url] — pick what you need.
-Author's server: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Minidoracat B42 PVE Server mod collection[/url] (hosted in Taiwan, pure PVE).
-
-[h2]💬 Feedback & community[/h2]
-[list]
-[*] [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/issues]GitHub Issues[/url]
-[*] [url=https://discord.gg/Gur2V67]Discord[/url]
-[/list]
-
-[h2]☕ Support the author[/h2]
-If this helped, a 👍 on this page and a ⭐ on GitHub help other players stuck with the same IME problem find it.
-The mod is free and always will be, with the source public on GitHub. If you enjoy it, consider buying me a coffee - tips go straight into servers and mod development.
-[url=https://ko-fi.com/minidoracat][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_kofi.png[/img][/url] [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_github.png[/img][/url]
-
-[b]#Minidoracat[/b]
+🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]All Minidoracat mods[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Mod collection of the author's server[/url] (hosted in Taiwan, pure PVE)
+💬 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/issues]Report a problem (GitHub)[/url] | [url=https://discord.gg/Gur2V67]Discord[/url]
+☕ If it helps, please leave a 👍 on this page. The mod is always free; you can also [url=https://ko-fi.com/minidoracat]buy me a coffee[/url].
 
 Workshop ID: 3802890539
 Mod ID: MinidoracatIMEGuardFor42

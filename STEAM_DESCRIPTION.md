@@ -1,68 +1,48 @@
-[h1]⌨️ Minidoracat IME Guard[/h1]
-[h3]By Minidoracat[/h3]
+[b]移動鍵不再被輸入法吃掉，打字時又自動切回輸入法。[/b]
+只訂閱沒有效果，還要貼一行指令裝 Windows 小工具。
 
-[hr][/hr]
+[img]https://images.steamusercontent.com/ugc/13229006056779310427/F9F0294BB83C7FE3A3356CD33560F7AEA7938972/[/img]
+[i]多人聊天打完「你好」，角色馬上就能走。[/i] ▶ [url=https://youtu.be/RGuE1GUEs9I]看宣傳片[/url]
 
-[b]⚠️ 兩件式 MOD：只訂閱不會有效果，還要下載配套的 Windows 小工具。[/b]
-玩遊戲時固定英文鍵盤，打字時切回你的輸入法。
+必裝：自己的 Windows 電腦裝小工具 pz-ime-guard（第 2 步）｜單人、多人都能用，伺服器只要啟用本 MOD｜中途加入、移除都可以
 
-[h2]📦 需要安裝[/h2]
-[list]
-[*] [b]本 MOD[/b]：單人、多人都能用；多人需伺服器啟用本 MOD。
-[*] [b]配套工具 pz-ime-guard[/b]：用下面「快速上手」的一行指令安裝，僅 Windows。42.23 請一併更新工具，只更新 Workshop 不會更新工具。
-[*] [b]支援版本：[/b]Build 42.23.0+
-[*] [b]中途加入／移除：[/b]都可以
-[*] [b]介面語言：[/b]繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻譯有問題請回報）
-[/list]
+[h2]✨ 三個重點[/h2]
+[h3]走路、開門都有反應[/h3]
+沒在打字時換成一般鍵盤（優先英文），WASD、Shift 跑步、空白鍵和 E 不再被輸入法攔走。
 
-[h2]🚀 快速上手[/h2]
+[h3]要打字就自動切回來[/h3]
+[img]https://images.steamusercontent.com/ugc/13599427034577962270/59D952332E7A5BCA3720C55E841F071AD06A3A80/[/img]
+點進搜尋、命名欄或多人聊天，就換回你上次在遊戲裡用的輸入法；離開又換成一般鍵盤。
+
+[h3]看得到正在打的字[/h3]
+用中文或日文輸入法時，游標旁會顯示還沒送出的字和候選字（實驗性，已實測微軟注音、拼音和日文輸入法）。
+
+[h2]🚀 怎麼開始[/h2]
 [olist]
-[*] 訂閱並啟用本 MOD。
-[*] 開 PowerShell（一般視窗，不需要系統管理員），貼上這一行按 Enter，選單選 [1] 安裝並啟動。
+[*] [b]啟用 MOD：[/b]訂閱後，在遊戲的模組清單勾選本 MOD
+[*] [b]裝小工具：[/b]從「開始」打開 PowerShell（不要用系統管理員），貼上這一行按 Enter，選單選 1
 [code]irm https://raw.githubusercontent.com/Minidoracat/MinidoracatIMEGuardFor42/main/install.ps1 | iex[/code]
-[*] 系統匣出現鍵帽圖示後開遊戲，打字時會自動切換。
+[*] [b]開遊戲：[/b]右下角系統匣出現鍵帽圖示後再開
 [/olist]
-🔁 [b]更新、開關登入自動啟動或解除安裝：[/b]再貼同一行。
-🌏 [b]中國大陸打不開 GitHub：[/b]改用鏡像 [code]irm https://imeguard.pages.dev | iex[/code]
-📥 [b]不想用指令：[/b]到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載 pz-ime-guard 並執行；第一次會跳 SmartScreen，點「其他資訊 → 仍要執行」。
-🎬 [b]介紹影片：[/b][url=https://youtu.be/RGuE1GUEs9I]https://youtu.be/RGuE1GUEs9I[/url]
+中國大陸打不開 GitHub，改貼：[code]irm https://imeguard.pages.dev | iex[/code]
 
-[h2]✨ 主要功能[/h2]
-[list]
-[*] [b]遊玩固定英文[/b]：移動與操作鍵不再被輸入法吃掉。
-[*] [b]打字自動切回[/b]：點進聊天、搜尋、命名欄，切回你在 PZ 用過的輸入法。
-[*] [b]中日韓輸入法[/b]：守護中文、日文、韓文輸入法，純鍵盤配置不介入。
-[*] [b]切出時還原[/b]：離開遊戲時還原桌面原本的輸入法。
-[*] [b]看得到組字中的字[/b]（實驗性）：用繁體中文、簡體中文或日文輸入法打字時，游標旁會顯示組字中的字與候選字；微軟注音、微軟拼音、微軟日文輸入法已實測，其他輸入法見完整說明。
-[*] [b]系統匣小燈[/b]：用顏色一眼看出目前的守護狀態。
-[*] [b]自動啟動與更新[/b]：可設定登入 Windows 時啟動，並自動檢查新版。
-[/list]
+[h2]❓ 常被問的[/h2]
+[b]這個小工具安全嗎？[/b]不注入遊戲、不讀按鍵。[url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]原始碼公開[/url]，每一版都送 VirusTotal 掃描。
+[b]不想貼指令，可以自己下載嗎？[/b]可以，到 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/releases/latest]GitHub Releases[/url] 下載 pz-ime-guard 執行。跳出 SmartScreen 時，確認是從這裡下載的再點「其他資訊 → 仍要執行」；防毒報毒就先別執行。
+[b]怎麼更新或移除小工具？[/b]用指令裝的再貼一次：選 1 更新，選 3 再輸入 y 移除。自己下載的，執行新版就更新；移除要先關自動啟動、結束小工具，再刪 exe。
+[b]遊戲裡說「沒有偵測到配套工具」？[/b]小工具沒開或太舊：打開它，或再貼一次指令選 1。Workshop 不會更新它。
+[b]圖示亮紅燈？[/b]沒有一般鍵盤可切，到 Windows 設定新增「英文（美國）」。
 
-📖 [b]運作方式、小燈顏色、常見問題與已知限制：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817844233]輸入法守衛 IME Guard MOD 完整說明：運作方式、常見問題與已知限制[/url]
+[h2]➕ 還有這些[/h2]
+切出遊戲時嘗試還原桌面輸入法；小燈顏色顯示守護狀態；可隨 Windows 登入啟動；自動檢查小工具新版；日文、韓文輸入法也會切換。
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817844233]完整說明：小燈顏色、設定、已知限制[/url]
 
-[h2]🔒 安全與開源[/h2]
-[list]
-[*] 原始碼公開在 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42]GitHub[/url]。
-[*] 每版 exe 由 GitHub Actions 建置，並自動送 VirusTotal 掃描。
-[*] 不注入遊戲、不讀取你的按鍵；打字時只請輸入法把組字中的字畫出來。
-[/list]
+[h2]📦 選裝與語言[/h2]
+介面語言：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻譯有問題請回報）
 
-[h2]🔗 Minidoracat 全系列[/h2]
-其他作品都在[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全系列收藏[/url]，依需求自選訂閱。
-作者的伺服器：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Minidoracat B42 PVE 伺服器 MOD 合集[/url]（台灣主機、純 PVE）。
-
-[h2]💬 回報與交流[/h2]
-[list]
-[*] [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/issues]GitHub Issues[/url]
-[*] [url=https://discord.gg/Gur2V67]Discord[/url]
-[/list]
-
-[h2]☕ 支持作者[/h2]
-覺得有幫助的話，請在這頁按個 👍 讚、到 GitHub 給個 ⭐ 星星，讓更多被輸入法卡住的玩家找得到它。
-MOD 永遠免費，原始碼公開在 GitHub。喜歡的話可以請我喝杯咖啡，贊助會用在伺服器與 MOD 開發上。
-[url=https://ko-fi.com/minidoracat][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_kofi.png[/img][/url] [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42][img]https://raw.githubusercontent.com/Minidoracat/workshop-resources/refs/heads/main/badges/badge_github.png[/img][/url]
-
-[b]#Minidoracat[/b]
+🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全系列收藏[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者的伺服器 MOD 合集[/url]（台灣主機、純 PVE）
+💬 [url=https://github.com/Minidoracat/MinidoracatIMEGuardFor42/issues]回報問題（GitHub）[/url]｜[url=https://discord.gg/Gur2V67]Discord[/url]
+☕ 覺得有幫助，請在這頁按個 👍 讚。MOD 永遠免費，也可以[url=https://ko-fi.com/minidoracat]請我喝杯咖啡[/url]。
 
 Workshop ID: 3802890539
 Mod ID: MinidoracatIMEGuardFor42
