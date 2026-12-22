@@ -1,7 +1,7 @@
 [b]移動キーがIMEに奪われなくなり、文字を打つときは自動でIMEに戻ります。[/b]
 サブスクライブだけでは効果がありません。Windows用の小さなツールも必要ですが、1行貼り付けるだけで入ります。
 
-[img]https://images.steamusercontent.com/ugc/18023670591107971229/B07B753A618AA68BDE397808C6E19691EC41F20E/[/img]
+[img]https://images.steamusercontent.com/ugc/12121474262556929749/9982A2A654B45E05D6C8B62CA99F95C25F4E0436/[/img]
 [i]マルチのチャットに「こんにちは」と打ったら、すぐに歩き出せます。[/i] ▶ [url=https://youtu.be/p3kqWRNGraE]紹介動画を見る[/url]
 
 必須：自分のWindows PCにツール pz-ime-guard（下の手順2）｜シングル・マルチ両対応。サーバー側はこのMODを有効にするだけ｜途中追加・削除どちらも可能

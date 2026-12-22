@@ -1,7 +1,7 @@
 [b]Your IME stops eating the movement keys, and comes back by itself when you type.[/b]
 Subscribing alone does nothing. You also need a small Windows tool, installed with one pasted line.
 
-[img]https://images.steamusercontent.com/ugc/18023670591107971229/B07B753A618AA68BDE397808C6E19691EC41F20E/[/img]
+[img]https://images.steamusercontent.com/ugc/12121474262556929749/9982A2A654B45E05D6C8B62CA99F95C25F4E0436/[/img]
 [i]Say hello in multiplayer chat (Japanese IME shown), then walk off right away.[/i] ▶ [url=https://youtu.be/bgYNjQxmhco]Watch the trailer[/url]
 
 Requires: the tool pz-ime-guard on your own Windows PC (step 2 below) | Singleplayer and multiplayer; the server only needs to enable the mod | Safe to add or remove mid-save

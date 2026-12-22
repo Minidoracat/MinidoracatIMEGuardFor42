@@ -1,7 +1,7 @@
 [b]이동 키가 IME에 먹히지 않고, 글자를 칠 때는 IME로 자동으로 돌아옵니다.[/b]
 구독만으로는 효과가 없습니다. 작은 Windows 도구도 필요하며, 한 줄만 붙여 넣으면 설치됩니다.
 
-[img]https://images.steamusercontent.com/ugc/18023670591107971229/B07B753A618AA68BDE397808C6E19691EC41F20E/[/img]
+[img]https://images.steamusercontent.com/ugc/12121474262556929749/9982A2A654B45E05D6C8B62CA99F95C25F4E0436/[/img]
 [i]멀티플레이 채팅에 인사말을 입력하고 바로 걸어갑니다(일본어 IME로 촬영).[/i] ▶ [url=https://youtu.be/bgYNjQxmhco]소개 영상 보기[/url] (영어)
 
 필수: 본인의 Windows PC에 도구 pz-ime-guard 설치(아래 2단계) | 싱글·멀티 모두 지원, 서버는 이 MOD만 활성화하면 됨 | 진행 중인 세이브에 추가·제거 모두 가능
